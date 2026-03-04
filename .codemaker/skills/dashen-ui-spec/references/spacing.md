@@ -14,8 +14,8 @@
 
 | 组件 | 尺寸 | 备注 |
 |------|------|------|
-| 状态栏 | 44 × 402px | iPhone 16 Pro |
-| 导航栏 | 44 × 402px | 含分割线 0.5px |
+| 状态栏 | 44px 高 | iPhone 16 Pro |
+| 导航栏 | 44px 高 | 含分割线 0.5px |
 | 顶部 Banner 区 | 88px 高 | 状态栏 + 导航栏 |
 | 底部 Tab 栏 | 87px 高 | 含底部安全区 |
 | 金刚区卡片 | 122 × 60px | 圆角 12px |
@@ -29,9 +29,8 @@
 |------|------|
 | 图标与文字 | `3px` |
 | 行内小元素 | `1px` |
-| 用户名与点赞区 | 自动撑满（flex justify-between） |
 | 卡片文字顶部内边距 | `6px` |
-| 卡片文字底部行距 | `9px`（二次内容距底） |
+| 卡片文字底部行距 | `9px` |
 
 ## 圆角规范
 
@@ -39,52 +38,21 @@
 |------|--------|
 | 内容卡片 | `12px` |
 | 金刚区卡片 | `12px` |
-| 用户头像（方形） | `4px`（badge角标位） |
-| 底部弹窗 | `16–20px`（顶部圆角） |
+| 用户头像（方形） | `4px` |
+| 底部弹窗 | `16–20px` |
 
 ## 布局示例（双列瀑布流）
 
 ```css
-.feed-container {
-  padding: 0 9px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-}
-
-.feed-card {
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--color-bg-primary);
-}
-
-.feed-card-content {
-  padding: 6px;
-}
+.feed-container { padding: 0 9px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.feed-card { border-radius: 12px; overflow: hidden; background: var(--color-bg-primary); }
+.feed-card-content { padding: 6px; }
 ```
 
 ## 导航栏布局示例
 
 ```css
-.nav-bar {
-  height: 44px;
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
-}
-
-.nav-tabs {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.filter-tabs {
-  display: flex;
-  gap: 21px;
-  padding: 10px 9px;
-  height: 44px;
-  align-items: center;
-}
+.nav-bar { height: 44px; display: flex; align-items: center; padding: 0 16px; border-bottom: 0.5px solid rgba(0,0,0,0.08); }
+.nav-tabs { display: flex; gap: 8px; align-items: center; }
+.filter-tabs { display: flex; gap: 21px; padding: 10px 9px; height: 44px; align-items: center; }
 ```

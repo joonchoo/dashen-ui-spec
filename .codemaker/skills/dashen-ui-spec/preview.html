@@ -8,401 +8,458 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-@keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-body { font-family: "Inter", "PingFang SC", -apple-system, sans-serif; background: #F5F6FA; color: #17171B; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-.container { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
-h1 { font-size: 28px; font-weight: 700; margin: 30px 0 10px; color: #000; letter-spacing: -0.02em; }
-h2 { font-size: 18px; font-weight: 700; margin: 0; padding: 0; color: #17171B; border-bottom: none; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
-h2 .icon { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
-h3 { font-size: 13px; font-weight: 600; margin: 20px 0 8px; color: rgba(60,60,67,0.5); text-transform: uppercase; letter-spacing: 0.08em; }
-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 8px 0 16px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03); }
-th { background: #F8F9FC; color: rgba(60,60,67,0.6); padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid rgba(0,0,0,0.06); }
-td { padding: 11px 16px; font-size: 13px; border-bottom: 1px solid rgba(0,0,0,0.04); color: #2d2d35; transition: background 0.2s ease; }
-tr:last-child td { border-bottom: none; }
-tr:hover td { background: #FAFBFF; }
-code { background: #F0F1F5; padding: 2px 7px; border-radius: 5px; font-size: 11.5px; font-family: "SF Mono", "Fira Code", monospace; color: #FA4A4A; font-weight: 500; }
-
-/* Nav */
-.nav { position: sticky; top: 0; background: rgba(255,255,255,0.82); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border-bottom: 1px solid rgba(0,0,0,0.06); padding: 10px 24px; z-index: 100; display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-.nav .nav-label { font-size: 11px; color: rgba(60,60,67,0.35); margin-right: 6px; font-weight: 500; letter-spacing: 0.04em; }
-.nav a { color: #555; text-decoration: none; font-size: 13px; font-weight: 500; padding: 5px 12px; border-radius: 8px; transition: all 0.2s ease; }
-.nav a:hover { background: rgba(250,74,74,0.08); color: #FA4A4A; transform: translateY(-1px); }
-
-/* Color Swatch */
-.color-swatch { display: inline-block; width: 28px; height: 28px; border-radius: 8px; vertical-align: middle; margin-right: 8px; border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 2px 6px rgba(0,0,0,0.08); transition: transform 0.2s ease, box-shadow 0.2s ease; }
-.color-swatch:hover { transform: scale(1.15); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-
-/* Section Card */
-.section { margin-bottom: 24px; background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03); animation: fadeInUp 0.5s ease both; border: 1px solid rgba(0,0,0,0.04); }
-.section:nth-child(2) { animation-delay: 0.05s; }
-.section:nth-child(3) { animation-delay: 0.1s; }
-.section:nth-child(4) { animation-delay: 0.15s; }
-.section:nth-child(5) { animation-delay: 0.2s; }
-.section:nth-child(6) { animation-delay: 0.25s; }
-.section:nth-child(7) { animation-delay: 0.3s; }
-
-/* Tip */
-.tip { background: linear-gradient(135deg, rgba(250,74,74,0.04) 0%, rgba(250,74,74,0.08) 100%); border-left: 3px solid #FA4A4A; padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 13px; color: rgba(60,60,67,0.7); line-height: 1.6; }
-
-/* Version Header */
-.version-header { background: linear-gradient(135deg, #0F0F13 0%, #1a1a24 50%, #24242e 100%); color: #fff; padding: 56px 24px 48px; text-align: center; position: relative; overflow: hidden; }
-.version-header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 30% 20%, rgba(250,74,74,0.12) 0%, transparent 60%), radial-gradient(circle at 70% 80%, rgba(99,102,241,0.08) 0%, transparent 50%); pointer-events: none; }
-.version-header::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(250,74,74,0.3), transparent); }
-.version-header h1 { color: #fff; margin: 0 0 10px; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; position: relative; }
-.version-header .version-badge { display: inline-block; background: linear-gradient(135deg, #FA4A4A, #ff6b6b); color: #fff; padding: 5px 16px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 16px; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 2px 12px rgba(250,74,74,0.3); position: relative; }
-.version-header .subtitle { color: rgba(255,255,255,0.6); font-size: 14px; margin-bottom: 16px; font-weight: 400; position: relative; }
-.version-header .meta { color: rgba(255,255,255,0.35); font-size: 12px; position: relative; }
-.version-header .meta span { margin: 0 6px; }
-.version-header .meta .dot { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.2); vertical-align: middle; }
-
-/* Changelog */
-.changelog { background: #FAFBFF; border-radius: 12px; padding: 20px; margin: 16px 0 0; border: 1px solid rgba(0,0,0,0.04); }
-.changelog h3 { margin-top: 0; color: #17171B; text-transform: none; letter-spacing: -0.01em; font-size: 14px; }
-.changelog ul { padding-left: 20px; font-size: 13px; color: rgba(60,60,67,0.7); line-height: 2.2; }
-.changelog .tag { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 5px; margin-right: 6px; font-weight: 600; letter-spacing: 0.03em; }
-.changelog .tag-new { background: #ECFDF5; color: #059669; }
-.changelog .tag-todo { background: #FFF7ED; color: #EA580C; }
-
-/* Button Preview */
-button { font-family: inherit; }
-pre { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent; }
-pre::-webkit-scrollbar { height: 6px; }
-pre::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
-
-/* Footer */
-.footer { text-align: center; padding: 48px 0 32px; margin-top: 8px; }
-.footer-line { width: 40px; height: 2px; background: linear-gradient(90deg, #FA4A4A, #ff6b6b); margin: 0 auto 20px; border-radius: 1px; }
-
-/* Responsive */
-@media (max-width: 640px) {
-  .container { padding: 16px 12px; }
-  .section { padding: 18px 16px; border-radius: 12px; }
-  .version-header { padding: 40px 16px 36px; }
-  .version-header h1 { font-size: 24px; }
-  .nav { padding: 8px 12px; }
-  .nav a { font-size: 12px; padding: 4px 8px; }
-  table { font-size: 12px; }
-  th, td { padding: 8px 10px; }
+@keyframes fadeInUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; } }
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:80px; }
+body { font-family:"Inter","PingFang SC",-apple-system,sans-serif; background:#F5F6FA; color:#17171B; line-height:1.6; -webkit-font-smoothing:antialiased; }
+.container { max-width:960px; margin:0 auto; padding:32px 24px; }
+h2 { font-size:18px; font-weight:700; margin:0; padding:0; color:#17171B; border-bottom:none; display:flex; align-items:center; gap:10px; letter-spacing:-0.01em; }
+h3 { font-size:13px; font-weight:600; margin:20px 0 8px; color:rgba(60,60,67,0.5); text-transform:uppercase; letter-spacing:0.08em; }
+table { width:100%; border-collapse:separate; border-spacing:0; margin:8px 0 16px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.04),0 4px 12px rgba(0,0,0,0.03); }
+th { background:#F8F9FC; color:rgba(60,60,67,0.6); padding:10px 16px; text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; border-bottom:1px solid rgba(0,0,0,0.06); }
+td { padding:11px 16px; font-size:13px; border-bottom:1px solid rgba(0,0,0,0.04); color:#2d2d35; transition:background 0.2s ease; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#FAFBFF; }
+code { background:#F0F1F5; padding:2px 7px; border-radius:5px; font-size:11.5px; font-family:"SF Mono","Fira Code",monospace; color:#FA4A4A; font-weight:500; }
+.nav { position:sticky; top:0; background:rgba(255,255,255,0.82); backdrop-filter:blur(20px) saturate(180%); -webkit-backdrop-filter:blur(20px) saturate(180%); border-bottom:1px solid rgba(0,0,0,0.06); padding:10px 24px; z-index:100; display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+.nav .nav-label { font-size:11px; color:rgba(60,60,67,0.35); margin-right:6px; font-weight:500; letter-spacing:0.04em; }
+.nav a { color:#555; text-decoration:none; font-size:13px; font-weight:500; padding:5px 12px; border-radius:8px; transition:all 0.2s ease; cursor:pointer; }
+.nav a:hover { background:rgba(250,74,74,0.08); color:#FA4A4A; }
+.color-swatch { display:inline-block; width:28px; height:28px; border-radius:8px; vertical-align:middle; margin-right:8px; border:1px solid rgba(0,0,0,0.06); box-shadow:0 2px 6px rgba(0,0,0,0.08); transition:transform 0.2s ease; }
+.color-swatch:hover { transform:scale(1.15); }
+.section { margin-bottom:24px; background:#fff; border-radius:16px; padding:24px; box-shadow:0 1px 3px rgba(0,0,0,0.04),0 4px 16px rgba(0,0,0,0.03); animation:fadeInUp 0.5s ease both; border:1px solid rgba(0,0,0,0.04); }
+.tip { background:linear-gradient(135deg,rgba(250,74,74,0.04)0%,rgba(250,74,74,0.08)100%); border-left:3px solid #FA4A4A; padding:14px 18px; border-radius:0 10px 10px 0; margin:14px 0; font-size:13px; color:rgba(60,60,67,0.7); line-height:1.6; }
+.version-header { background:linear-gradient(135deg,#0F0F13 0%,#1a1a24 50%,#24242e 100%); color:#fff; padding:56px 24px 48px; text-align:center; position:relative; overflow:hidden; }
+.version-header::before { content:''; position:absolute; top:0; left:0; right:0; bottom:0; background:radial-gradient(circle at 30% 20%,rgba(250,74,74,0.12)0%,transparent 60%),radial-gradient(circle at 70% 80%,rgba(99,102,241,0.08)0%,transparent 50%); pointer-events:none; }
+.version-header h1 { color:#fff; margin:0 0 10px; font-size:30px; font-weight:700; letter-spacing:-0.03em; position:relative; }
+.version-header .version-badge { display:inline-block; background:linear-gradient(135deg,#FA4A4A,#ff6b6b); color:#fff; padding:5px 16px; border-radius:20px; font-size:11px; font-weight:700; margin-bottom:16px; letter-spacing:0.06em; text-transform:uppercase; box-shadow:0 2px 12px rgba(250,74,74,0.3); position:relative; }
+.version-header .meta { color:rgba(255,255,255,0.35); font-size:12px; position:relative; }
+.version-header .meta span { margin:0 6px; }
+.changelog { background:#FAFBFF; border-radius:12px; padding:20px; margin:16px 0 0; border:1px solid rgba(0,0,0,0.04); }
+.changelog h3 { margin-top:0; color:#17171B; text-transform:none; letter-spacing:-0.01em; font-size:14px; }
+.changelog ul { padding-left:20px; font-size:13px; color:rgba(60,60,67,0.7); line-height:2.2; }
+.changelog .tag { display:inline-block; font-size:10px; padding:2px 8px; border-radius:5px; margin-right:6px; font-weight:600; }
+.changelog .tag-new { background:#ECFDF5; color:#059669; }
+.changelog .tag-todo { background:#FFF7ED; color:#EA580C; }
+button { font-family:inherit; }
+/* ===== 编辑功能样式 ===== */
+.section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+.edit-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 14px; border:1px solid rgba(0,0,0,0.08); border-radius:8px; background:#fff; color:#555; font-size:12px; font-weight:500; cursor:pointer; transition:all 0.2s ease; }
+.edit-btn:hover { background:rgba(250,74,74,0.06); color:#FA4A4A; border-color:rgba(250,74,74,0.2); }
+.edit-btn.active { background:#FA4A4A; color:#fff; border-color:#FA4A4A; }
+.edit-btn svg { width:14px; height:14px; }
+td[contenteditable="true"] { background:#FFFBEB!important; outline:2px solid #FBBF24; outline-offset:-1px; border-radius:4px; cursor:text; min-width:60px; }
+td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!important; }
+.save-bar { position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,0.95); backdrop-filter:blur(20px); border-top:1px solid rgba(0,0,0,0.08); padding:12px 24px; display:flex; align-items:center; justify-content:center; gap:12px; z-index:200; transform:translateY(100%); transition:transform 0.3s ease; box-shadow:0 -4px 20px rgba(0,0,0,0.08); }
+.save-bar.visible { transform:translateY(0); }
+.save-bar .save-btn { padding:10px 32px; background:linear-gradient(135deg,#FA4A4A,#ff6b6b); color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s ease; box-shadow:0 2px 12px rgba(250,74,74,0.3); }
+.save-bar .save-btn:hover { transform:translateY(-1px); box-shadow:0 4px 20px rgba(250,74,74,0.4); }
+.save-bar .save-btn:active { transform:translateY(0); }
+.save-bar .cancel-btn { padding:10px 24px; background:#F0F1F5; color:#555; border:none; border-radius:10px; font-size:14px; font-weight:500; cursor:pointer; transition:all 0.2s ease; }
+.save-bar .cancel-btn:hover { background:#E5E6EA; }
+.save-bar .status { font-size:13px; color:rgba(60,60,67,0.6); }
+.toast { position:fixed; top:80px; left:50%; transform:translateX(-50%) translateY(-20px); background:#17171B; color:#fff; padding:12px 24px; border-radius:12px; font-size:14px; font-weight:500; z-index:300; opacity:0; transition:all 0.3s ease; pointer-events:none; box-shadow:0 8px 30px rgba(0,0,0,0.2); }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.toast.success { background:#059669; }
+.toast.error { background:#DC2626; }
+.change-count { display:inline-flex; align-items:center; justify-content:center; background:#FA4A4A; color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; border-radius:10px; padding:0 6px; margin-left:6px; }
+@media (max-width:640px) {
+  .container { padding:16px 12px; }
+  .section { padding:18px 16px; border-radius:12px; }
+  .version-header { padding:40px 16px 36px; }
+  .version-header h1 { font-size:24px; }
+  .nav { padding:8px 12px; }
+  .nav a { font-size:12px; padding:4px 8px; }
+  table { font-size:12px; }
+  th, td { padding:8px 10px; }
 }
 </style>
 </head>
 <body>
-
-<!-- ===== 版本头部 ===== -->
+<!-- Toast 通知 -->
+<div class="toast" id="toast"></div>
+<!-- 版本头部 -->
 <div class="version-header">
   <div class="version-badge">v1.0</div>
-  <h1>大神 App UI 设计规范</h1>
-  <p class="subtitle">Design System for DaShen App · Skill-based AI Design Token</p>
+  <h1>🎮 大神 App UI 设计规范</h1>
+  <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:16px;position:relative;">Design System for DaShen App · 可视化编辑 & 实时同步 Skill</p>
   <div class="meta">
-    <span>2025.03.04</span>
-    <span class="dot"></span>
-    <span>.codemaker/skills/dashen-ui-spec/</span>
-    <span class="dot"></span>
-    <span>字体 · 颜色 · 间距 · 组件</span>
+    <span>📅 2025.03.04</span><span>·</span><span>📁 dashen-ui-spec/</span><span>·</span><span>📐 字体 · 颜色 · 间距</span>
   </div>
 </div>
 
 <nav class="nav">
-  <span class="nav-label">快速跳转</span>
-  <a href="#changelog">更新日志</a>
-  <a href="#typography">字体规范</a>
-  <a href="#colors">颜色规范</a>
-  <a href="#spacing">间距规范</a>
-  <a href="#buttons">按钮交互</a>
-  <a href="#css">CSS 变量</a>
-  <a href="#files">文件索引</a>
+  <span class="nav-label">快速跳转：</span>
+  <a href="#typography">📝 字体</a>
+  <a href="#colors">🎨 颜色</a>
+  <a href="#spacing">📐 间距</a>
+  <a href="#buttons">🔘 按钮</a>
+  <a href="#css">💻 CSS</a>
 </nav>
+
+<!-- 底部保存栏 -->
+<div class="save-bar" id="saveBar">
+  <span class="status" id="saveStatus">有未保存的修改</span>
+  <button class="cancel-btn" onclick="cancelEdits()">取消修改</button>
+  <button class="save-btn" onclick="saveAllChanges()">💾 保存并同步 Skill</button>
+</div>
 
 <div class="container">
 
-<!-- ===== 更新日志 ===== -->
-<div class="section" id="changelog">
-<h2><span class="icon" style="background:linear-gradient(135deg,#EEF2FF,#E0E7FF);">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-</span>更新日志</h2>
-<div class="changelog">
-  <h3>v1.0 — 2025.03.04 · 正式发布</h3>
-  <ul>
-    <li><span class="tag tag-new">已完成</span>字体规范：T1/T2/T3 字号体系 + MiSans 特殊场景</li>
-    <li><span class="tag tag-new">已完成</span>颜色规范：文字色、品牌色、背景色、分割线、渐变色</li>
-    <li><span class="tag tag-new">已完成</span>间距规范：页面间距、组件尺寸、圆角、元素间距</li>
-    <li><span class="tag tag-new">已完成</span>CSS 变量定义：完整的 :root 变量表</li>
-    <li><span class="tag tag-todo">待补充</span>按钮交互状态规范（默认/按压/禁用/加载）</li>
-    <li><span class="tag tag-todo">待补充</span>表单组件规范（输入框/开关/选择器）</li>
-    <li><span class="tag tag-todo">待补充</span>弹窗/Toast/空状态 规范</li>
-    <li><span class="tag tag-todo">待补充</span>图标规范（尺寸/风格/命名）</li>
-  </ul>
-</div>
-</div>
-
 <!-- ===== 字体规范 ===== -->
 <div class="section" id="typography">
-<h2><span class="icon" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-</span>字体规范</h2>
+  <div class="section-header">
+    <h2>📝 字体规范</h2>
+    <button class="edit-btn" onclick="toggleEdit('typography', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      编辑
+    </button>
+  </div>
 
-<h3>字体族</h3>
-<table>
-<tr><th>字体名称</th><th>使用场景</th></tr>
-<tr><td>PingFang SC</td><td>中文正文、标题（主字体）</td></tr>
-<tr><td>MiSans / MiSans VF</td><td>数字、英文强调、游戏化标题</td></tr>
-<tr><td>SF Pro Display</td><td>iOS 系统 UI（状态栏时间等）</td></tr>
-</table>
+  <h3>字体族</h3>
+  <table data-section="typography" data-group="fontFamily">
+    <tr><th>字体名称</th><th>使用场景</th></tr>
+    <tr><td data-field="name">PingFang SC</td><td data-field="usage">中文正文、标题（主字体）</td></tr>
+    <tr><td data-field="name">MiSans / MiSans VF</td><td data-field="usage">数字、英文强调、游戏化标题</td></tr>
+    <tr><td data-field="name">SF Pro Display</td><td data-field="usage">iOS 系统 UI（状态栏时间等）</td></tr>
+  </table>
 
-<h3>T1 级（大字）</h3>
-<table>
-<tr><th>Token</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th><th>预览</th></tr>
-<tr><td><code>T1/18/18_M</code></td><td>PingFang SC</td><td>18px</td><td>Medium(500)</td><td>24–26px</td><td style="font-size:18px;font-weight:500;line-height:24px;">大神App标题</td></tr>
-<tr><td><code>T1/16/16_M</code></td><td>PingFang SC</td><td>16px</td><td>Medium(500)</td><td>24px</td><td style="font-size:16px;font-weight:500;line-height:24px;">大神App标题</td></tr>
-<tr><td><code>T1/16/16_R</code></td><td>PingFang SC</td><td>16px</td><td>Regular(400)</td><td>21px</td><td style="font-size:16px;font-weight:400;line-height:21px;">大神App正文</td></tr>
-</table>
+  <h3>T1 级（大字）</h3>
+  <table data-section="typography" data-group="t1">
+    <tr><th>Token</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th></tr>
+    <tr><td data-field="token"><code>T1/18/18_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">18px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">24–26px</td></tr>
+    <tr><td data-field="token"><code>T1/16/16_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">16px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">24px</td></tr>
+    <tr><td data-field="token"><code>T1/16/16_R</code></td><td data-field="family">PingFang SC</td><td data-field="size">16px</td><td data-field="style">Regular(400)</td><td data-field="lineHeight">21px</td></tr>
+  </table>
 
-<h3>T2 级（中字）</h3>
-<table>
-<tr><th>Token</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th><th>预览</th></tr>
-<tr><td><code>T2/15/15_M</code></td><td>PingFang SC</td><td>15px</td><td>Medium(500)</td><td>19–22px</td><td style="font-size:15px;font-weight:500;line-height:22px;">大神App内容</td></tr>
-<tr><td><code>T2/14/14_M</code></td><td>PingFang SC</td><td>14px</td><td>Medium(500)</td><td>18–22px</td><td style="font-size:14px;font-weight:500;line-height:22px;">大神App内容</td></tr>
-<tr><td><code>T2/14/14_R</code></td><td>PingFang SC</td><td>14px</td><td>Regular(400)</td><td>18–22px</td><td style="font-size:14px;font-weight:400;line-height:22px;">大神App内容</td></tr>
-<tr><td><code>T2/13/13_M</code></td><td>PingFang SC</td><td>13px</td><td>Medium(500)</td><td>17–20px</td><td style="font-size:13px;font-weight:500;line-height:20px;">大神App内容</td></tr>
-<tr><td><code>T2/13/13_R</code></td><td>PingFang SC</td><td>13px</td><td>Regular(400)</td><td>17–20px</td><td style="font-size:13px;font-weight:400;line-height:20px;">大神App内容</td></tr>
-</table>
+  <h3>T2 级（中字）</h3>
+  <table data-section="typography" data-group="t2">
+    <tr><th>Token</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th></tr>
+    <tr><td data-field="token"><code>T2/15/15_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">15px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">19–22px</td></tr>
+    <tr><td data-field="token"><code>T2/14/14_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">14px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">18–22px</td></tr>
+    <tr><td data-field="token"><code>T2/14/14_R</code></td><td data-field="family">PingFang SC</td><td data-field="size">14px</td><td data-field="style">Regular(400)</td><td data-field="lineHeight">18–22px</td></tr>
+    <tr><td data-field="token"><code>T2/13/13_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">13px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">17–20px</td></tr>
+    <tr><td data-field="token"><code>T2/13/13_R</code></td><td data-field="family">PingFang SC</td><td data-field="size">13px</td><td data-field="style">Regular(400)</td><td data-field="lineHeight">17–20px</td></tr>
+  </table>
 
-<h3>T3 级（小字）</h3>
-<table>
-<tr><th>Token</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th><th>预览</th></tr>
-<tr><td><code>T3/12/12_M</code></td><td>PingFang SC</td><td>12px</td><td>Medium(500)</td><td>14–16px</td><td style="font-size:12px;font-weight:500;line-height:16px;">大神App辅助</td></tr>
-<tr><td><code>T3/12/12_R</code></td><td>PingFang SC</td><td>12px</td><td>Regular(400)</td><td>14–16px</td><td style="font-size:12px;font-weight:400;line-height:16px;">大神App辅助</td></tr>
-<tr><td><code>T3/10/10_M</code></td><td>PingFang SC</td><td>10px</td><td>Medium(500)</td><td>13px</td><td style="font-size:10px;font-weight:500;line-height:13px;">大神App角标</td></tr>
-</table>
+  <h3>T3 级（小字）</h3>
+  <table data-section="typography" data-group="t3">
+    <tr><th>Token</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th></tr>
+    <tr><td data-field="token"><code>T3/12/12_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">12px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">14–16px</td></tr>
+    <tr><td data-field="token"><code>T3/12/12_R</code></td><td data-field="family">PingFang SC</td><td data-field="size">12px</td><td data-field="style">Regular(400)</td><td data-field="lineHeight">14–16px</td></tr>
+    <tr><td data-field="token"><code>T3/10/10_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">10px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">13px</td></tr>
+  </table>
 
-<h3>MiSans 特殊场景</h3>
-<table>
-<tr><th>用途</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th></tr>
-<tr><td>游戏化大标题</td><td>MiSans VF</td><td>34px</td><td>Bold(700)</td><td>34px</td></tr>
-<tr><td>卡片主标题</td><td>MiSans VF</td><td>20px</td><td>Semibold(600)</td><td>20px</td></tr>
-<tr><td>卡片副标题</td><td>MiSans VF</td><td>18px</td><td>Semibold(600)</td><td>24px</td></tr>
-<tr><td>强调文字</td><td>MiSans</td><td>16px</td><td>Bold(700)</td><td>16–20px</td></tr>
-<tr><td>徽章数字</td><td>MiSans VF</td><td>12px</td><td>Bold(700)</td><td>10px</td></tr>
-<tr><td>小角标</td><td>MiSans</td><td>10px</td><td>Bold(700)</td><td>10px</td></tr>
-</table>
+  <h3>MiSans 特殊场景</h3>
+  <table data-section="typography" data-group="misans">
+    <tr><th>用途</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th></tr>
+    <tr><td data-field="usage">游戏化大标题</td><td data-field="family">MiSans VF</td><td data-field="size">34px</td><td data-field="style">Bold(700)</td><td data-field="lineHeight">34px</td></tr>
+    <tr><td data-field="usage">卡片主标题</td><td data-field="family">MiSans VF</td><td data-field="size">20px</td><td data-field="style">Semibold(600)</td><td data-field="lineHeight">20px</td></tr>
+    <tr><td data-field="usage">卡片副标题</td><td data-field="family">MiSans VF</td><td data-field="size">18px</td><td data-field="style">Semibold(600)</td><td data-field="lineHeight">24px</td></tr>
+    <tr><td data-field="usage">强调文字</td><td data-field="family">MiSans</td><td data-field="size">16px</td><td data-field="style">Bold(700)</td><td data-field="lineHeight">16–20px</td></tr>
+    <tr><td data-field="usage">徽章数字</td><td data-field="family">MiSans VF</td><td data-field="size">12px</td><td data-field="style">Bold(700)</td><td data-field="lineHeight">10px</td></tr>
+    <tr><td data-field="usage">小角标</td><td data-field="family">MiSans</td><td data-field="size">10px</td><td data-field="style">Bold(700)</td><td data-field="lineHeight">10px</td></tr>
+  </table>
 </div>
-
 <!-- ===== 颜色规范 ===== -->
 <div class="section" id="colors">
-<h2><span class="icon" style="background:linear-gradient(135deg,#FCE7F3,#FBCFE8);">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EC4899" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="13.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M13.5 9C13.5 15 6.5 16 6.5 16"/><path d="M13.5 9C13.5 15 17.5 15 17.5 15"/></svg>
-</span>颜色规范</h2>
+  <div class="section-header">
+    <h2>🎨 颜色规范</h2>
+    <button class="edit-btn" onclick="toggleEdit('colors', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      编辑
+    </button>
+  </div>
 
-<h3>文字色系</h3>
-<table>
-<tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
-<tr><td>文字_标题_2025改版</td><td><code>#000000</code></td><td><span class="color-swatch" style="background:#000000"></span></td><td>主标题、一级文字</td></tr>
-<tr><td>文字_标题</td><td><code>#17171B</code></td><td><span class="color-swatch" style="background:#17171B"></span></td><td>次级标题（旧版）</td></tr>
-<tr><td>文字_辅助_2025改版</td><td><code>rgba(60,60,67,0.6)</code></td><td><span class="color-swatch" style="background:rgba(60,60,67,0.6)"></span></td><td>辅助说明、时间戳</td></tr>
-<tr><td>文字_次要提醒_2025改版</td><td><code>rgba(60,61,67,0.3)</code></td><td><span class="color-swatch" style="background:rgba(60,61,67,0.3)"></span></td><td>占位符、弱提示</td></tr>
-<tr><td>文字_弱提醒_2025改版</td><td><code>rgba(60,60,67,0.18)</code></td><td><span class="color-swatch" style="background:rgba(60,60,67,0.18)"></span></td><td>极弱提示文字</td></tr>
-<tr><td>文字_纯白</td><td><code>#FFFFFF</code></td><td><span class="color-swatch" style="background:#FFFFFF"></span></td><td>深色/彩色背景文字</td></tr>
-<tr><td>文字_纯白_60%</td><td><code>rgba(255,255,255,0.6)</code></td><td><span class="color-swatch" style="background:rgba(255,255,255,0.6);border:1px solid #ccc"></span></td><td>深色背景辅助文字</td></tr>
-</table>
+  <h3>文字色系</h3>
+  <table data-section="colors" data-group="textColors">
+    <tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
+    <tr><td data-field="token">文字_标题_2025改版</td><td data-field="value"><code>#000000</code></td><td><span class="color-swatch" style="background:#000000"></span></td><td data-field="usage">主标题、一级文字</td></tr>
+    <tr><td data-field="token">文字_标题</td><td data-field="value"><code>#17171B</code></td><td><span class="color-swatch" style="background:#17171B"></span></td><td data-field="usage">次级标题（旧版）</td></tr>
+    <tr><td data-field="token">文字_辅助_2025改版</td><td data-field="value"><code>rgba(60,60,67,0.6)</code></td><td><span class="color-swatch" style="background:rgba(60,60,67,0.6)"></span></td><td data-field="usage">辅助说明、时间戳</td></tr>
+    <tr><td data-field="token">文字_次要提醒_2025改版</td><td data-field="value"><code>rgba(60,61,67,0.3)</code></td><td><span class="color-swatch" style="background:rgba(60,61,67,0.3)"></span></td><td data-field="usage">占位符、弱提示</td></tr>
+    <tr><td data-field="token">文字_弱提醒_2025改版</td><td data-field="value"><code>rgba(60,60,67,0.18)</code></td><td><span class="color-swatch" style="background:rgba(60,60,67,0.18)"></span></td><td data-field="usage">极弱提示文字</td></tr>
+    <tr><td data-field="token">文字_纯白</td><td data-field="value"><code>#FFFFFF</code></td><td><span class="color-swatch" style="background:#FFFFFF"></span></td><td data-field="usage">深色/彩色背景文字</td></tr>
+    <tr><td data-field="token">文字_纯白_60%</td><td data-field="value"><code>rgba(255,255,255,0.6)</code></td><td><span class="color-swatch" style="background:rgba(255,255,255,0.6);border:1px solid #ccc"></span></td><td data-field="usage">深色背景辅助文字</td></tr>
+  </table>
 
-<h3>品牌色系</h3>
-<table>
-<tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
-<tr><td>品牌/无限红</td><td><code>#FA4A4A</code></td><td><span class="color-swatch" style="background:#FA4A4A"></span></td><td>主品牌红，点赞、CTA、强调</td></tr>
-</table>
+  <h3>品牌色系</h3>
+  <table data-section="colors" data-group="brandColors">
+    <tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
+    <tr><td data-field="token">品牌/无限红</td><td data-field="value"><code>#FA4A4A</code></td><td><span class="color-swatch" style="background:#FA4A4A"></span></td><td data-field="usage">主品牌红，点赞、CTA、强调</td></tr>
+  </table>
 
-<h3>背景色系</h3>
-<table>
-<tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
-<tr><td>一级背景</td><td><code>#FFFFFF</code></td><td><span class="color-swatch" style="background:#FFFFFF"></span></td><td>页面主背景、卡片白底</td></tr>
-<tr><td>二级背景</td><td><code>#F8F8FA</code></td><td><span class="color-swatch" style="background:#F8F8FA"></span></td><td>内容区域、列表背景</td></tr>
-<tr><td>三级背景</td><td><code>#ECEDF2</code></td><td><span class="color-swatch" style="background:#ECEDF2"></span></td><td>输入框、标签、禁用态</td></tr>
-</table>
+  <h3>背景色系</h3>
+  <table data-section="colors" data-group="bgColors">
+    <tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
+    <tr><td data-field="token">一级背景</td><td data-field="value"><code>#FFFFFF</code></td><td><span class="color-swatch" style="background:#FFFFFF"></span></td><td data-field="usage">页面主背景、卡片白底</td></tr>
+    <tr><td data-field="token">二级背景</td><td data-field="value"><code>#F8F8FA</code></td><td><span class="color-swatch" style="background:#F8F8FA"></span></td><td data-field="usage">内容区域、列表背景</td></tr>
+    <tr><td data-field="token">三级背景</td><td data-field="value"><code>#ECEDF2</code></td><td><span class="color-swatch" style="background:#ECEDF2"></span></td><td data-field="usage">输入框、标签、禁用态</td></tr>
+  </table>
 
-<h3>分割线 & 蒙层</h3>
-<table>
-<tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
-<tr><td>分割线_8%</td><td><code>rgba(0,0,0,0.08)</code></td><td><span class="color-swatch" style="background:rgba(0,0,0,0.08)"></span></td><td>常规列表分割线</td></tr>
-<tr><td>分割线_12%</td><td><code>rgba(0,0,0,0.12)</code></td><td><span class="color-swatch" style="background:rgba(0,0,0,0.12)"></span></td><td>强调分割线、边框</td></tr>
-<tr><td>遮罩_50%</td><td><code>rgba(0,0,0,0.5)</code></td><td><span class="color-swatch" style="background:rgba(0,0,0,0.5)"></span></td><td>弹窗背景遮罩</td></tr>
-</table>
+  <h3>分割线 & 蒙层</h3>
+  <table data-section="colors" data-group="dividerColors">
+    <tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
+    <tr><td data-field="token">分割线_8%</td><td data-field="value"><code>rgba(0,0,0,0.08)</code></td><td><span class="color-swatch" style="background:rgba(0,0,0,0.08)"></span></td><td data-field="usage">常规列表分割线</td></tr>
+    <tr><td data-field="token">分割线_12%</td><td data-field="value"><code>rgba(0,0,0,0.12)</code></td><td><span class="color-swatch" style="background:rgba(0,0,0,0.12)"></span></td><td data-field="usage">强调分割线、边框</td></tr>
+  </table>
 
-<h3>功能色</h3>
-<table>
-<tr><th>色值</th><th>预览</th><th>用途</th></tr>
-<tr><td><code>#999999</code></td><td><span class="color-swatch" style="background:#999999"></span></td><td>灰色辅助文字（旧版）</td></tr>
-<tr><td><code>#333333</code></td><td><span class="color-swatch" style="background:#333333"></span></td><td>深灰标题（旧版）</td></tr>
-<tr><td><code>#D8D8D8</code></td><td><span class="color-swatch" style="background:#D8D8D8"></span></td><td>浅灰分割/边框</td></tr>
-<tr><td><code>#CCCCCC</code></td><td><span class="color-swatch" style="background:#CCCCCC"></span></td><td>禁用色</td></tr>
-</table>
+  <h3>功能色</h3>
+  <table data-section="colors" data-group="funcColors">
+    <tr><th>色值</th><th>预览</th><th>用途</th></tr>
+    <tr><td data-field="value"><code>#999999</code></td><td><span class="color-swatch" style="background:#999999"></span></td><td data-field="usage">灰色辅助文字（旧版）</td></tr>
+    <tr><td data-field="value"><code>#333333</code></td><td><span class="color-swatch" style="background:#333333"></span></td><td data-field="usage">深灰标题（旧版）</td></tr>
+    <tr><td data-field="value"><code>#D8D8D8</code></td><td><span class="color-swatch" style="background:#D8D8D8"></span></td><td data-field="usage">浅灰分割/边框</td></tr>
+    <tr><td data-field="value"><code>#CCCCCC</code></td><td><span class="color-swatch" style="background:#CCCCCC"></span></td><td data-field="usage">禁用色</td></tr>
+  </table>
 
-<h3>渐变色</h3>
-<table>
-<tr><th>场景</th><th>预览</th><th>渐变值</th></tr>
-<tr><td>页面顶部渐变</td><td><span class="color-swatch" style="background:linear-gradient(180deg,#F5F6F9,#FFF);width:80px"></span></td><td><code>linear-gradient(180deg, #F5F6F9 0%, #FFFFFF 100%)</code></td></tr>
-<tr><td>金刚区-金色</td><td><span class="color-swatch" style="background:linear-gradient(150deg,#AB7522,#E3C76B);width:80px"></span></td><td><code>linear-gradient(150deg, #AB7522 0%, #E3C76B 92%)</code></td></tr>
-<tr><td>金刚区-橙色</td><td><span class="color-swatch" style="background:linear-gradient(150deg,#BE5B00,#FFA342);width:80px"></span></td><td><code>linear-gradient(150deg, #BE5B00 0%, #FFA342 92%)</code></td></tr>
-<tr><td>金刚区-玫瑰</td><td><span class="color-swatch" style="background:linear-gradient(147deg,#7C3D2A,#D08068);width:80px"></span></td><td><code>linear-gradient(147deg, #7C3D2A 0%, #D08068 98%)</code></td></tr>
-<tr><td>黄金主题</td><td><span class="color-swatch" style="background:linear-gradient(180deg,#D69F2C,#FFBC32);width:80px"></span></td><td><code>linear-gradient(180deg, #D69F2C 0%, #FFBC32 100%)</code></td></tr>
-</table>
+  <h3>渐变色</h3>
+  <table data-section="colors" data-group="gradients">
+    <tr><th>场景</th><th>预览</th><th>渐变值</th></tr>
+    <tr><td data-field="scene">页面顶部渐变</td><td><span class="color-swatch" style="background:linear-gradient(180deg,#F5F6F9,#FFF);width:80px"></span></td><td data-field="value"><code>linear-gradient(180deg, #F5F6F9 0%, #FFFFFF 100%)</code></td></tr>
+    <tr><td data-field="scene">金刚区-金色</td><td><span class="color-swatch" style="background:linear-gradient(150deg,#AB7522,#E3C76B);width:80px"></span></td><td data-field="value"><code>linear-gradient(150deg, #AB7522 0%, #E3C76B 92%)</code></td></tr>
+    <tr><td data-field="scene">金刚区-橙色</td><td><span class="color-swatch" style="background:linear-gradient(150deg,#BE5B00,#FFA342);width:80px"></span></td><td data-field="value"><code>linear-gradient(150deg, #BE5B00 0%, #FFA342 92%)</code></td></tr>
+    <tr><td data-field="scene">金刚区-玫瑰</td><td><span class="color-swatch" style="background:linear-gradient(147deg,#7C3D2A,#D08068);width:80px"></span></td><td data-field="value"><code>linear-gradient(147deg, #7C3D2A 0%, #D08068 98%)</code></td></tr>
+    <tr><td data-field="scene">黄金主题</td><td><span class="color-swatch" style="background:linear-gradient(180deg,#D69F2C,#FFBC32);width:80px"></span></td><td data-field="value"><code>linear-gradient(180deg, #D69F2C 0%, #FFBC32 100%)</code></td></tr>
+  </table>
 </div>
-
 <!-- ===== 间距规范 ===== -->
 <div class="section" id="spacing">
-<h2><span class="icon" style="background:linear-gradient(135deg,#D1FAE5,#A7F3D0);">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-</span>间距规范</h2>
+  <div class="section-header">
+    <h2>📐 间距规范</h2>
+    <button class="edit-btn" onclick="toggleEdit('spacing', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      编辑
+    </button>
+  </div>
 
-<h3>页面级间距</h3>
-<table>
-<tr><th>位置</th><th>值</th><th>说明</th></tr>
-<tr><td>页面左右边距</td><td><code>9px</code></td><td>内容区距屏幕左右边缘</td></tr>
-<tr><td>卡片内部 padding</td><td><code>6px</code></td><td>卡片四周内边距</td></tr>
-<tr><td>列表项 gap</td><td><code>9px</code></td><td>双列瀑布流卡片间距</td></tr>
-<tr><td>筛选 Tab 间距</td><td><code>21px</code></td><td>顶部分类标签之间</td></tr>
-<tr><td>导航 Tab 项间距</td><td><code>8px</code></td><td>导航栏 Tab 子项 gap</td></tr>
-</table>
+  <h3>页面级间距</h3>
+  <table data-section="spacing" data-group="pageSpacing">
+    <tr><th>位置</th><th>值</th><th>说明</th></tr>
+    <tr><td data-field="position">页面左右边距</td><td data-field="value"><code>9px</code></td><td data-field="desc">内容区距屏幕左右边缘</td></tr>
+    <tr><td data-field="position">卡片内部 padding</td><td data-field="value"><code>6px</code></td><td data-field="desc">卡片四周内边距</td></tr>
+    <tr><td data-field="position">列表项 gap</td><td data-field="value"><code>9px</code></td><td data-field="desc">双列瀑布流卡片间距</td></tr>
+    <tr><td data-field="position">筛选 Tab 间距</td><td data-field="value"><code>21px</code></td><td data-field="desc">顶部分类标签之间</td></tr>
+    <tr><td data-field="position">导航 Tab 项间距</td><td data-field="value"><code>8px</code></td><td data-field="desc">导航栏 Tab 子项 gap</td></tr>
+  </table>
 
-<h3>组件尺寸</h3>
-<table>
-<tr><th>组件</th><th>尺寸</th><th>备注</th></tr>
-<tr><td>状态栏</td><td>44px 高</td><td>iPhone 16 Pro</td></tr>
-<tr><td>导航栏</td><td>44px 高</td><td>含分割线 0.5px</td></tr>
-<tr><td>顶部 Banner 区</td><td>88px 高</td><td>状态栏 + 导航栏</td></tr>
-<tr><td>底部 Tab 栏</td><td>87px 高</td><td>含底部安全区</td></tr>
-<tr><td>金刚区卡片</td><td>122 × 60px</td><td>圆角 12px</td></tr>
-<tr><td>双列卡片宽度</td><td>188px</td><td>间距 9px，页边距 9px</td></tr>
-<tr><td>卡片图片区高度</td><td>250px</td><td>双列内容卡片</td></tr>
-<tr><td>点赞图标</td><td>16 × 16px</td><td>icon/16/点赞</td></tr>
-</table>
+  <h3>组件尺寸</h3>
+  <table data-section="spacing" data-group="componentSize">
+    <tr><th>组件</th><th>尺寸</th><th>备注</th></tr>
+    <tr><td data-field="component">状态栏</td><td data-field="size">44px 高</td><td data-field="note">iPhone 16 Pro</td></tr>
+    <tr><td data-field="component">导航栏</td><td data-field="size">44px 高</td><td data-field="note">含分割线 0.5px</td></tr>
+    <tr><td data-field="component">顶部 Banner 区</td><td data-field="size">88px 高</td><td data-field="note">状态栏 + 导航栏</td></tr>
+    <tr><td data-field="component">底部 Tab 栏</td><td data-field="size">87px 高</td><td data-field="note">含底部安全区</td></tr>
+    <tr><td data-field="component">金刚区卡片</td><td data-field="size">122 × 60px</td><td data-field="note">圆角 12px</td></tr>
+    <tr><td data-field="component">双列卡片宽度</td><td data-field="size">188px</td><td data-field="note">间距 9px，页边距 9px</td></tr>
+    <tr><td data-field="component">卡片图片区高度</td><td data-field="size">250px</td><td data-field="note">双列内容卡片</td></tr>
+    <tr><td data-field="component">点赞图标</td><td data-field="size">16 × 16px</td><td data-field="note">icon/16/点赞</td></tr>
+  </table>
 
-<h3>圆角规范</h3>
-<table>
-<tr><th>场景</th><th>圆角值</th></tr>
-<tr><td>内容卡片</td><td><code>12px</code></td></tr>
-<tr><td>金刚区卡片</td><td><code>12px</code></td></tr>
-<tr><td>用户头像（方形）</td><td><code>4px</code></td></tr>
-<tr><td>底部弹窗</td><td><code>16–20px</code>（顶部圆角）</td></tr>
-</table>
+  <h3>圆角规范</h3>
+  <table data-section="spacing" data-group="borderRadius">
+    <tr><th>场景</th><th>圆角值</th></tr>
+    <tr><td data-field="scene">内容卡片</td><td data-field="value"><code>12px</code></td></tr>
+    <tr><td data-field="scene">金刚区卡片</td><td data-field="value"><code>12px</code></td></tr>
+    <tr><td data-field="scene">用户头像（方形）</td><td data-field="value"><code>4px</code></td></tr>
+    <tr><td data-field="scene">底部弹窗</td><td data-field="value"><code>16–20px</code></td></tr>
+  </table>
 
-<h3>元素间距</h3>
-<table>
-<tr><th>场景</th><th>间距</th></tr>
-<tr><td>图标与文字</td><td><code>3px</code></td></tr>
-<tr><td>行内小元素</td><td><code>1px</code></td></tr>
-<tr><td>卡片文字顶部内边距</td><td><code>6px</code></td></tr>
-<tr><td>卡片文字底部行距</td><td><code>9px</code></td></tr>
-</table>
+  <h3>元素间距</h3>
+  <table data-section="spacing" data-group="elementSpacing">
+    <tr><th>场景</th><th>间距</th></tr>
+    <tr><td data-field="scene">图标与文字</td><td data-field="value"><code>3px</code></td></tr>
+    <tr><td data-field="scene">行内小元素</td><td data-field="value"><code>1px</code></td></tr>
+    <tr><td data-field="scene">卡片文字顶部内边距</td><td data-field="value"><code>6px</code></td></tr>
+    <tr><td data-field="scene">卡片文字底部行距</td><td data-field="value"><code>9px</code></td></tr>
+  </table>
+</div>
+
+<!-- ===== 按钮交互状态 ===== -->
+<div class="section" id="buttons">
+  <div class="section-header">
+    <h2>🔘 按钮交互状态 <span style="font-size:12px;color:#EA580C;background:#FFF7ED;padding:2px 8px;border-radius:4px;margin-left:8px;">待补充</span></h2>
+  </div>
+  <div class="tip">⚠️ 以下为预留结构，请 UI 设计师根据实际设计稿补充完善。</div>
+
+  <h3>主按钮 (Primary)</h3>
+  <table>
+    <tr><th>状态</th><th>背景色</th><th>文字色</th><th>圆角</th><th>预览</th></tr>
+    <tr><td>默认</td><td><code>#FA4A4A</code></td><td><code>#FFFFFF</code></td><td><code>8px</code></td><td><button style="background:#FA4A4A;color:#fff;border:none;padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;">立即购买</button></td></tr>
+    <tr><td>按压</td><td><code>待补充</code></td><td><code>#FFFFFF</code></td><td><code>8px</code></td><td><button style="background:#d93e3e;color:#fff;border:none;padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;opacity:0.9;">立即购买</button></td></tr>
+    <tr><td>禁用</td><td><code>待补充</code></td><td><code>待补充</code></td><td><code>8px</code></td><td><button style="background:#ECEDF2;color:rgba(60,60,67,0.3);border:none;padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;">立即购买</button></td></tr>
+  </table>
 </div>
 
 <!-- ===== CSS 变量 ===== -->
 <div class="section" id="css">
-<h2><span class="icon" style="background:linear-gradient(135deg,#DBEAFE,#BFDBFE);">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-</span>CSS 变量定义</h2>
-<div class="tip">💡 修改提示：编辑对应的 Markdown 文件后，AI 生成代码时会自动使用最新的规范值。</div>
-<pre style="background:#1e1e1e;color:#d4d4d4;padding:20px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.6;">
-<span style="color:#6A9955;">/* 文件: references/colors.md → CSS 变量 */</span>
+  <div class="section-header"><h2>💻 CSS 变量定义</h2></div>
+  <div class="tip">💡 编辑上方表格并保存后，对应的 Markdown 文件会自动更新，AI 生成代码时会使用最新的规范值。</div>
+  <pre style="background:#1e1e1e;color:#d4d4d4;padding:20px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.6;">
 <span style="color:#569cd6;">:root</span> {
   <span style="color:#6A9955;">/* 文字色 */</span>
   <span style="color:#9cdcfe;">--color-text-title</span>: <span style="color:#ce9178;">#000000</span>;
   <span style="color:#9cdcfe;">--color-text-secondary</span>: <span style="color:#ce9178;">rgba(60, 60, 67, 0.6)</span>;
   <span style="color:#9cdcfe;">--color-text-hint</span>: <span style="color:#ce9178;">rgba(60, 61, 67, 0.3)</span>;
-  <span style="color:#9cdcfe;">--color-text-white</span>: <span style="color:#ce9178;">#FFFFFF</span>;
-
   <span style="color:#6A9955;">/* 品牌色 */</span>
   <span style="color:#9cdcfe;">--color-brand-red</span>: <span style="color:#ce9178;">#FA4A4A</span>;
-
   <span style="color:#6A9955;">/* 背景色 */</span>
   <span style="color:#9cdcfe;">--color-bg-primary</span>: <span style="color:#ce9178;">#FFFFFF</span>;
   <span style="color:#9cdcfe;">--color-bg-secondary</span>: <span style="color:#ce9178;">#F8F8FA</span>;
   <span style="color:#9cdcfe;">--color-bg-tertiary</span>: <span style="color:#ce9178;">#ECEDF2</span>;
-
-  <span style="color:#6A9955;">/* 分割线 */</span>
+  <span style="color:#6A9955;">/* 分割线 & 蒙层 */</span>
   <span style="color:#9cdcfe;">--color-divider</span>: <span style="color:#ce9178;">rgba(0, 0, 0, 0.08)</span>;
-  <span style="color:#9cdcfe;">--color-divider-strong</span>: <span style="color:#ce9178;">rgba(0, 0, 0, 0.12)</span>;
-
-  <span style="color:#6A9955;">/* 蒙层 */</span>
   <span style="color:#9cdcfe;">--color-overlay</span>: <span style="color:#ce9178;">rgba(0, 0, 0, 0.5)</span>;
-
   <span style="color:#6A9955;">/* 字体 */</span>
   <span style="color:#9cdcfe;">--font-primary</span>: <span style="color:#ce9178;">"PingFang SC", -apple-system, sans-serif</span>;
   <span style="color:#9cdcfe;">--font-number</span>: <span style="color:#ce9178;">"MiSans", "PingFang SC", sans-serif</span>;
+}</pre>
+</div>
+
+<!-- 页脚 -->
+<div style="text-align:center;padding:48px 0 32px;margin-top:8px;">
+  <div style="width:40px;height:2px;background:linear-gradient(90deg,#FA4A4A,#ff6b6b);margin:0 auto 20px;border-radius:1px;"></div>
+  <div style="color:#17171B;font-size:14px;font-weight:500;margin-bottom:4px;">大神 App UI 设计规范</div>
+  <div style="color:rgba(60,60,67,0.4);font-size:12px;">v1.0 · 2025.03.04 · Powered by CodeMaker Skill</div>
+</div>
+
+</div>
+<script>
+// ===== 编辑状态管理 =====
+const editState = { typography: false, colors: false, spacing: false };
+let changeCount = 0;
+let originalData = {};
+const API_BASE = window.location.port === '3200' ? '' : 'http://localhost:3200';
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || '');
+  setTimeout(() => t.className = 'toast', 2500);
 }
-</pre>
-</div>
 
-<!-- ===== 按钮交互状态（待补充占位） ===== -->
-<div class="section" id="buttons">
-<h2><span class="icon" style="background:linear-gradient(135deg,#FEE2E2,#FECACA);">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r="1" fill="#EF4444"/></svg>
-</span>按钮交互状态 <span style="font-size:10px;color:#EA580C;background:#FFF7ED;padding:2px 10px;border-radius:5px;margin-left:8px;font-weight:600;letter-spacing:0.03em;">待补充</span></h2>
-<div class="tip">⚠️ 以下为预留结构，请 UI 设计师根据实际设计稿补充完善。编辑文件：<code>references/buttons.md</code></div>
+function toggleEdit(section, btn) {
+  editState[section] = !editState[section];
+  const tables = document.querySelectorAll('table[data-section="' + section + '"]');
+  tables.forEach(table => {
+    const cells = table.querySelectorAll('td[data-field]');
+    cells.forEach(cell => {
+      if (editState[section]) {
+        if (!originalData[cell.id]) {
+          cell.id = cell.id || ('cell_' + Math.random().toString(36).substr(2,9));
+          originalData[cell.id] = cell.textContent;
+        }
+        cell.contentEditable = 'true';
+        cell.addEventListener('input', onCellEdit);
+      } else {
+        cell.contentEditable = 'false';
+        cell.removeEventListener('input', onCellEdit);
+      }
+    });
+  });
+  btn.classList.toggle('active', editState[section]);
+  btn.innerHTML = editState[section]
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg> 编辑中'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+  if (editState[section]) showToast('已进入编辑模式，点击单元格即可修改', '');
+}
 
-<h3>主按钮 (Primary Button)</h3>
-<table>
-<tr><th>状态</th><th>背景色</th><th>文字色</th><th>边框</th><th>圆角</th><th>预览</th></tr>
-<tr><td>默认 Default</td><td><code>#FA4A4A</code></td><td><code>#FFFFFF</code></td><td>无</td><td><code>8px</code></td>
-  <td><button style="background:#FA4A4A;color:#fff;border:none;padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;">立即购买</button></td></tr>
-<tr><td>按压 Pressed</td><td><code>待补充</code></td><td><code>#FFFFFF</code></td><td>无</td><td><code>8px</code></td>
-  <td><button style="background:#d93e3e;color:#fff;border:none;padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;opacity:0.9;">立即购买</button></td></tr>
-<tr><td>禁用 Disabled</td><td><code>待补充</code></td><td><code>待补充</code></td><td>无</td><td><code>8px</code></td>
-  <td><button style="background:#ECEDF2;color:rgba(60,60,67,0.3);border:none;padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;">立即购买</button></td></tr>
-<tr><td>加载 Loading</td><td><code>#FA4A4A</code></td><td><code>#FFFFFF</code></td><td>无</td><td><code>8px</code></td>
-  <td><button style="background:#FA4A4A;color:#fff;border:none;padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;opacity:0.7;">⏳ 加载中...</button></td></tr>
-</table>
+function onCellEdit(e) {
+  changeCount++;
+  document.getElementById('saveBar').classList.add('visible');
+  document.getElementById('saveStatus').textContent = '有 ' + changeCount + ' 处修改未保存';
+}
 
-<h3>次要按钮 (Secondary Button)</h3>
-<table>
-<tr><th>状态</th><th>背景色</th><th>文字色</th><th>边框</th><th>圆角</th><th>预览</th></tr>
-<tr><td>默认 Default</td><td><code>#F8F8FA</code></td><td><code>#17171B</code></td><td><code>rgba(0,0,0,0.08)</code></td><td><code>8px</code></td>
-  <td><button style="background:#F8F8FA;color:#17171B;border:1px solid rgba(0,0,0,0.08);padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;">取消</button></td></tr>
-<tr><td>按压 Pressed</td><td><code>待补充</code></td><td><code>待补充</code></td><td><code>待补充</code></td><td><code>8px</code></td>
-  <td><button style="background:#ECEDF2;color:#17171B;border:1px solid rgba(0,0,0,0.12);padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;">取消</button></td></tr>
-<tr><td>禁用 Disabled</td><td><code>待补充</code></td><td><code>待补充</code></td><td><code>待补充</code></td><td><code>8px</code></td>
-  <td><button style="background:#F8F8FA;color:rgba(60,60,67,0.3);border:1px solid rgba(0,0,0,0.04);padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;">取消</button></td></tr>
-</table>
+function cancelEdits() {
+  Object.keys(originalData).forEach(id => {
+    const cell = document.getElementById(id);
+    if (cell) { cell.textContent = originalData[id]; cell.contentEditable = 'false'; }
+  });
+  originalData = {};
+  changeCount = 0;
+  document.getElementById('saveBar').classList.remove('visible');
+  Object.keys(editState).forEach(k => editState[k] = false);
+  document.querySelectorAll('.edit-btn.active').forEach(b => {
+    b.classList.remove('active');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+  });
+  showToast('已取消所有修改', '');
+}
 
-<h3>文字按钮 (Text Button)</h3>
-<table>
-<tr><th>状态</th><th>文字色</th><th>预览</th></tr>
-<tr><td>默认 Default</td><td><code>#FA4A4A</code></td><td><span style="color:#FA4A4A;font-size:14px;font-weight:500;cursor:pointer;">查看更多</span></td></tr>
-<tr><td>按压 Pressed</td><td><code>待补充</code></td><td><span style="color:#d93e3e;font-size:14px;font-weight:500;">查看更多</span></td></tr>
-<tr><td>禁用 Disabled</td><td><code>rgba(60,60,67,0.3)</code></td><td><span style="color:rgba(60,60,67,0.3);font-size:14px;font-weight:500;">查看更多</span></td></tr>
-</table>
-</div>
+function collectTableData(section, group) {
+  const table = document.querySelector('table[data-section="' + section + '"][data-group="' + group + '"]');
+  if (!table) return [];
+  const rows = table.querySelectorAll('tr:not(:first-child)');
+  const result = [];
+  rows.forEach(row => {
+    const obj = {};
+    row.querySelectorAll('td[data-field]').forEach(td => {
+      obj[td.dataset.field] = td.textContent.trim();
+    });
+    if (Object.keys(obj).length > 0) result.push(obj);
+  });
+  return result;
+}
 
-<!-- ===== 文件索引 ===== -->
-<div class="section" id="files">
-<h2><span class="icon" style="background:linear-gradient(135deg,#F3E8FF,#E9D5FF);">
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9333EA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-</span>文件索引</h2>
-<div class="tip">💡 作为 UI 设计师，你只需编辑以下 Markdown 文件。保存后 AI 生成代码时会自动引用最新规范。</div>
-<table>
-<tr><th>文件路径</th><th>内容</th><th>修改频率</th></tr>
-<tr><td><code>SKILL.md</code></td><td>主入口文件 · 总览 + CSS 变量 + 生成规则</td><td>低（结构性调整时）</td></tr>
-<tr><td><code>references/typography.md</code></td><td>字体规范 · T1/T2/T3 字号 + MiSans</td><td>中（字号调整时）</td></tr>
-<tr><td><code>references/colors.md</code></td><td>颜色规范 · 文字色/品牌色/背景色/渐变</td><td>中（配色调整时）</td></tr>
-<tr><td><code>references/spacing.md</code></td><td>间距规范 · 页面/组件/圆角/元素间距</td><td>中（布局调整时）</td></tr>
-<tr><td><code>references/buttons.md</code></td><td>按钮交互状态 · 主/次/文字按钮</td><td style="color:#E65100;">🔴 待创建</td></tr>
-<tr><td><code>assets/</code></td><td>参考截图、设计稿图片</td><td>按需</td></tr>
-</table>
-</div>
+async function saveAllChanges() {
+  const btn = document.querySelector('.save-btn');
+  btn.textContent = '⏳ 保存中...';
+  btn.disabled = true;
 
-<!-- ===== 页脚 ===== -->
-<div class="footer">
-  <div class="footer-line"></div>
-  <div style="color:#17171B;font-size:14px;font-weight:600;margin-bottom:4px;letter-spacing:-0.01em;">大神 App UI 设计规范</div>
-  <div style="color:rgba(60,60,67,0.35);font-size:12px;font-weight:400;">v1.0 · 2025.03.04 · Powered by CodeMaker Skill</div>
-  <div style="color:rgba(60,60,67,0.2);font-size:11px;margin-top:8px;font-family:'SF Mono','Fira Code',monospace;">.codemaker/skills/dashen-ui-spec/</div>
-</div>
+  const payload = {
+    typography: {
+      fontFamily: collectTableData('typography', 'fontFamily'),
+      t1: collectTableData('typography', 't1'),
+      t2: collectTableData('typography', 't2'),
+      t3: collectTableData('typography', 't3'),
+      misans: collectTableData('typography', 'misans')
+    },
+    colors: {
+      textColors: collectTableData('colors', 'textColors'),
+      brandColors: collectTableData('colors', 'brandColors'),
+      bgColors: collectTableData('colors', 'bgColors'),
+      dividerColors: collectTableData('colors', 'dividerColors'),
+      overlayColors: [],
+      funcColors: collectTableData('colors', 'funcColors'),
+      gradients: collectTableData('colors', 'gradients')
+    },
+    spacing: {
+      pageSpacing: collectTableData('spacing', 'pageSpacing'),
+      componentSize: collectTableData('spacing', 'componentSize'),
+      elementSpacing: collectTableData('spacing', 'elementSpacing'),
+      borderRadius: collectTableData('spacing', 'borderRadius')
+    }
+  };
 
-</div>
+  try {
+    const resp = await fetch(API_BASE + '/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (data.success) {
+      showToast('✅ 已保存并同步到 Skill 文件！', 'success');
+      changeCount = 0;
+      originalData = {};
+      document.getElementById('saveBar').classList.remove('visible');
+      // 退出编辑模式
+      document.querySelectorAll('td[contenteditable="true"]').forEach(td => td.contentEditable = 'false');
+      Object.keys(editState).forEach(k => editState[k] = false);
+      document.querySelectorAll('.edit-btn.active').forEach(b => {
+        b.classList.remove('active');
+        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+      });
+    } else {
+      showToast('❌ 保存失败: ' + (data.error || '未知错误'), 'error');
+    }
+  } catch (e) {
+    showToast('❌ 无法连接本地服务，请先运行: node server.js', 'error');
+  }
+  btn.innerHTML = '💾 保存并同步 Skill';
+  btn.disabled = false;
+}
+</script>
 </body>
 </html>
