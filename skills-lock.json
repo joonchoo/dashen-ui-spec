@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "codify-design-to-code": {
+      "source": "chenaey/codify-dev-skill",
+      "sourceType": "github",
+      "computedHash": "66404f76904ab46e920a1bd2831088e835273adee7fe529eb6ae80b0959af27e"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github",
+      "computedHash": "e688fcd4c5693e14ebd00d48e982dbd2be060fbea89f5f60531e79c704a1bc28"
+    }
+  }
+}
