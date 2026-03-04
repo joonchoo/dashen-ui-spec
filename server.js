@@ -206,8 +206,8 @@ const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') { res.writeHead(200); res.end(); return; }
-  if (req.method === 'GET' && (req.url === '/' || req.url === '/preview.html')) {
-    fs.readFile(path.join(SKILL_DIR, 'preview.html'), (e, data) => {
+  if (req.method === 'GET' && (req.url === '/' || req.url === '/ds-spec.html')) {
+    fs.readFile(path.join(SKILL_DIR, 'ds-spec.html'), (e, data) => {
       if (e) { res.writeHead(500); res.end('Error'); return; }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(data);
     }); return;
