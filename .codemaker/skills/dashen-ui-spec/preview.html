@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>大神 App UI 设计规范 v1.0</title>
+<title>大神 App UI 设计规范 v1.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -49,6 +49,15 @@ button { font-family:inherit; }
 .edit-btn:hover { background:rgba(250,74,74,0.06); color:#FA4A4A; border-color:rgba(250,74,74,0.2); }
 .edit-btn.active { background:#FA4A4A; color:#fff; border-color:#FA4A4A; }
 .edit-btn svg { width:14px; height:14px; }
+/* 行内悬浮编辑按钮 */
+table[data-section] tr { position:relative; }
+.row-edit-btn { position:absolute; right:8px; top:50%; transform:translateY(-50%) scale(0.9); display:inline-flex; align-items:center; gap:3px; padding:4px 10px; border:1px solid rgba(250,74,74,0.2); border-radius:6px; background:rgba(255,255,255,0.95); backdrop-filter:blur(8px); color:#FA4A4A; font-size:11px; font-weight:500; cursor:pointer; opacity:0; pointer-events:none; transition:all 0.2s ease; z-index:10; box-shadow:0 2px 8px rgba(0,0,0,0.08); white-space:nowrap; }
+.row-edit-btn svg { width:12px; height:12px; }
+.row-edit-btn:hover { background:#FA4A4A; color:#fff; border-color:#FA4A4A; box-shadow:0 2px 12px rgba(250,74,74,0.3); transform:translateY(-50%) scale(1); }
+table[data-section] tr:hover .row-edit-btn { opacity:1; pointer-events:auto; transform:translateY(-50%) scale(1); }
+table[data-section] tr:first-child .row-edit-btn { display:none; }
+tr.row-editing td[data-field] { background:#FFFBEB!important; outline:2px solid #FBBF24; outline-offset:-1px; border-radius:4px; cursor:text; }
+tr.row-editing td[data-field]:focus { outline-color:#FA4A4A; background:#FFF5F5!important; }
 td[contenteditable="true"] { background:#FFFBEB!important; outline:2px solid #FBBF24; outline-offset:-1px; border-radius:4px; cursor:text; min-width:60px; }
 td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!important; }
 .save-bar { position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,0.95); backdrop-filter:blur(20px); border-top:1px solid rgba(0,0,0,0.08); padding:12px 24px; display:flex; align-items:center; justify-content:center; gap:12px; z-index:200; transform:translateY(100%); transition:transform 0.3s ease; box-shadow:0 -4px 20px rgba(0,0,0,0.08); }
@@ -91,6 +100,40 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
 .log-show-more svg { width:14px; height:14px; transition:transform 0.3s ease; }
 .log-show-more.expanded svg { transform:rotate(180deg); }
 .log-total-count { font-size:11px; color:rgba(60,60,67,0.4); font-weight:400; margin-left:4px; }
+/* ===== 颜色选择器样式 ===== */
+.cp-overlay { position:fixed; top:0; left:0; right:0; bottom:0; z-index:400; background:rgba(0,0,0,0.25); opacity:0; transition:opacity 0.2s ease; pointer-events:none; }
+.cp-overlay.visible { opacity:1; pointer-events:auto; }
+.cp-panel { position:fixed; z-index:401; width:280px; background:#fff; border-radius:14px; box-shadow:0 12px 48px rgba(0,0,0,0.18),0 2px 8px rgba(0,0,0,0.08); padding:16px; opacity:0; transform:scale(0.92) translateY(8px); transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1); pointer-events:none; }
+.cp-panel.visible { opacity:1; transform:scale(1) translateY(0); pointer-events:auto; }
+.cp-sv-wrap { position:relative; width:100%; height:180px; border-radius:10px; overflow:hidden; cursor:crosshair; margin-bottom:12px; }
+.cp-sv-canvas { width:100%; height:100%; display:block; }
+.cp-sv-cursor { position:absolute; width:18px; height:18px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.3),inset 0 0 0 1px rgba(0,0,0,0.1); transform:translate(-50%,-50%); pointer-events:none; }
+.cp-slider-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.cp-eyedropper { width:28px; height:28px; border-radius:6px; border:1px solid rgba(0,0,0,0.08); background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:all 0.15s ease; }
+.cp-eyedropper:hover { background:#f5f5f5; border-color:rgba(0,0,0,0.15); }
+.cp-eyedropper svg { width:16px; height:16px; }
+.cp-sliders { flex:1; display:flex; flex-direction:column; gap:8px; }
+.cp-hue-wrap, .cp-alpha-wrap { position:relative; width:100%; height:14px; border-radius:7px; cursor:pointer; }
+.cp-hue-bar { width:100%; height:100%; border-radius:7px; background:linear-gradient(to right,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000); }
+.cp-alpha-bar { width:100%; height:100%; border-radius:7px; position:relative; overflow:hidden; }
+.cp-alpha-bg { position:absolute; inset:0; border-radius:7px; background-image:linear-gradient(45deg,#e0e0e0 25%,transparent 25%),linear-gradient(-45deg,#e0e0e0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e0e0e0 75%),linear-gradient(-45deg,transparent 75%,#e0e0e0 75%); background-size:10px 10px; background-position:0 0,0 5px,5px -5px,-5px 0; }
+.cp-alpha-gradient { position:absolute; inset:0; border-radius:7px; }
+.cp-slider-thumb { position:absolute; top:50%; width:18px; height:18px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.25); transform:translate(-50%,-50%); pointer-events:none; }
+.cp-inputs { display:flex; gap:6px; align-items:flex-end; margin-top:4px; }
+.cp-hex-group { flex:1.5; }
+.cp-channel-group { flex:1; text-align:center; }
+.cp-input-label { font-size:10px; color:rgba(60,60,67,0.4); font-weight:500; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; display:block; text-align:center; }
+.cp-hex-input { width:100%; height:30px; border:1px solid rgba(0,0,0,0.1); border-radius:6px; padding:0 8px; font-size:12px; font-family:"SF Mono","Fira Code",monospace; font-weight:500; color:#17171B; text-align:center; outline:none; transition:border-color 0.15s ease; background:#F8F9FC; }
+.cp-hex-input:focus { border-color:#FA4A4A; background:#fff; }
+.cp-channel-input { width:100%; height:30px; border:1px solid rgba(0,0,0,0.1); border-radius:6px; padding:0; font-size:12px; font-family:"SF Mono","Fira Code",monospace; font-weight:500; color:#17171B; text-align:center; outline:none; transition:border-color 0.15s ease; background:#F8F9FC; }
+.cp-channel-input:focus { border-color:#FA4A4A; background:#fff; }
+.cp-mode-row { display:flex; align-items:center; justify-content:flex-end; margin-top:2px; margin-bottom:2px; }
+.cp-mode-toggle { display:flex; align-items:center; gap:4px; padding:2px 8px; border:1px solid rgba(0,0,0,0.08); border-radius:5px; background:#F8F9FC; font-size:11px; font-weight:600; color:#555; cursor:pointer; transition:all 0.15s ease; }
+.cp-mode-toggle:hover { background:#F0F1F5; }
+.cp-mode-toggle svg { width:10px; height:10px; }
+.cp-preview-swatch { width:28px; height:28px; border-radius:6px; border:1px solid rgba(0,0,0,0.08); overflow:hidden; position:relative; flex-shrink:0; }
+.cp-preview-swatch .cp-checkerboard { position:absolute; inset:0; background-image:linear-gradient(45deg,#e0e0e0 25%,transparent 25%),linear-gradient(-45deg,#e0e0e0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e0e0e0 75%),linear-gradient(-45deg,transparent 75%,#e0e0e0 75%); background-size:8px 8px; background-position:0 0,0 4px,4px -4px,-4px 0; }
+.cp-preview-swatch .cp-preview-fill { position:absolute; inset:0; }
 @media (max-width:640px) {
   .container { padding:16px 12px; }
   .section { padding:18px 16px; border-radius:12px; }
@@ -106,9 +149,58 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
 <body>
 <!-- Toast 通知 -->
 <div class="toast" id="toast"></div>
+<!-- 颜色选择器 -->
+<div class="cp-overlay" id="cpOverlay"></div>
+<div class="cp-panel" id="cpPanel">
+  <div class="cp-sv-wrap" id="cpSvWrap">
+    <canvas class="cp-sv-canvas" id="cpSvCanvas"></canvas>
+    <div class="cp-sv-cursor" id="cpSvCursor"></div>
+  </div>
+  <div class="cp-slider-row">
+    <div class="cp-preview-swatch">
+      <div class="cp-checkerboard"></div>
+      <div class="cp-preview-fill" id="cpPreviewFill"></div>
+    </div>
+    <div class="cp-sliders">
+      <div class="cp-hue-wrap" id="cpHueWrap">
+        <div class="cp-hue-bar"></div>
+        <div class="cp-slider-thumb" id="cpHueThumb"></div>
+      </div>
+      <div class="cp-alpha-wrap" id="cpAlphaWrap">
+        <div class="cp-alpha-bar">
+          <div class="cp-alpha-bg"></div>
+          <div class="cp-alpha-gradient" id="cpAlphaGradient"></div>
+        </div>
+        <div class="cp-slider-thumb" id="cpAlphaThumb"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cp-inputs">
+    <div class="cp-hex-group">
+      <input class="cp-hex-input" id="cpHexInput" type="text" maxlength="9" spellcheck="false">
+      <span class="cp-input-label">HEX</span>
+    </div>
+    <div class="cp-channel-group">
+      <input class="cp-channel-input" id="cpR" type="number" min="0" max="255">
+      <span class="cp-input-label">R</span>
+    </div>
+    <div class="cp-channel-group">
+      <input class="cp-channel-input" id="cpG" type="number" min="0" max="255">
+      <span class="cp-input-label">G</span>
+    </div>
+    <div class="cp-channel-group">
+      <input class="cp-channel-input" id="cpB" type="number" min="0" max="255">
+      <span class="cp-input-label">B</span>
+    </div>
+    <div class="cp-channel-group">
+      <input class="cp-channel-input" id="cpA" type="number" min="0" max="100" step="1">
+      <span class="cp-input-label">A</span>
+    </div>
+  </div>
+</div>
 <!-- 版本头部 -->
 <div class="version-header">
-  <div class="version-badge">v1.0</div>
+  <div class="version-badge">v1.4</div>
   <h1>🎮 大神 App UI 设计规范</h1>
   <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:16px;position:relative;">Design System for DaShen App · 可视化编辑 & 实时同步 Skill</p>
   <div class="meta">
@@ -367,7 +459,7 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
 <div style="text-align:center;padding:48px 0 32px;margin-top:8px;">
   <div style="width:40px;height:2px;background:linear-gradient(90deg,#FA4A4A,#ff6b6b);margin:0 auto 20px;border-radius:1px;"></div>
   <div style="color:#17171B;font-size:14px;font-weight:500;margin-bottom:4px;">大神 App UI 设计规范</div>
-  <div style="color:rgba(60,60,67,0.4);font-size:12px;">v1.0 · 2025.03.04 · Powered by CodeMaker Skill</div>
+  <div style="color:rgba(60,60,67,0.4);font-size:12px;">v1.4 · 2025.03.04 · Powered by CodeMaker Skill</div>
 </div>
 
 </div>
@@ -721,6 +813,468 @@ async function loadChangelog() {
 
 // 页面加载时读取历史日志
 window.addEventListener('DOMContentLoaded', loadChangelog);
+
+// ===== 颜色选择器 =====
+const CP = {
+  panel: null, overlay: null, svCanvas: null, svCtx: null, svCursor: null, svWrap: null,
+  hueWrap: null, hueThumb: null, alphaWrap: null, alphaThumb: null, alphaGradient: null,
+  previewFill: null, hexInput: null, rInput: null, gInput: null, bInput: null, aInput: null,
+  // 当前颜色状态 (HSV + Alpha)
+  h: 0, s: 1, v: 1, a: 1,
+  // 当前绑定的 TD 单元格
+  targetCell: null,
+  // 拖拽标记
+  dragging: null, // 'sv' | 'hue' | 'alpha'
+  init() {
+    this.panel = document.getElementById('cpPanel');
+    this.overlay = document.getElementById('cpOverlay');
+    this.svCanvas = document.getElementById('cpSvCanvas');
+    this.svCtx = this.svCanvas.getContext('2d');
+    this.svCursor = document.getElementById('cpSvCursor');
+    this.svWrap = document.getElementById('cpSvWrap');
+    this.hueWrap = document.getElementById('cpHueWrap');
+    this.hueThumb = document.getElementById('cpHueThumb');
+    this.alphaWrap = document.getElementById('cpAlphaWrap');
+    this.alphaThumb = document.getElementById('cpAlphaThumb');
+    this.alphaGradient = document.getElementById('cpAlphaGradient');
+    this.previewFill = document.getElementById('cpPreviewFill');
+    this.hexInput = document.getElementById('cpHexInput');
+    this.rInput = document.getElementById('cpR');
+    this.gInput = document.getElementById('cpG');
+    this.bInput = document.getElementById('cpB');
+    this.aInput = document.getElementById('cpA');
+    // 绑定事件
+    this.overlay.addEventListener('click', () => this.close());
+    // SV 面板拖拽
+    this.svWrap.addEventListener('mousedown', e => { e.preventDefault(); this.dragging = 'sv'; this.handleSV(e); });
+    this.hueWrap.addEventListener('mousedown', e => { e.preventDefault(); this.dragging = 'hue'; this.handleHue(e); });
+    this.alphaWrap.addEventListener('mousedown', e => { e.preventDefault(); this.dragging = 'alpha'; this.handleAlpha(e); });
+    document.addEventListener('mousemove', e => {
+      if (!this.dragging) return;
+      e.preventDefault();
+      if (this.dragging === 'sv') this.handleSV(e);
+      else if (this.dragging === 'hue') this.handleHue(e);
+      else if (this.dragging === 'alpha') this.handleAlpha(e);
+    });
+    document.addEventListener('mouseup', () => { this.dragging = null; });
+    // 输入框事件
+    this.hexInput.addEventListener('change', () => this.onHexInput());
+    this.rInput.addEventListener('change', () => this.onRGBAInput());
+    this.gInput.addEventListener('change', () => this.onRGBAInput());
+    this.bInput.addEventListener('change', () => this.onRGBAInput());
+    this.aInput.addEventListener('change', () => this.onRGBAInput());
+    // 拦截颜色单元格点击
+    document.addEventListener('click', e => {
+      const td = e.target.closest('td[data-field="value"]');
+      if (!td) return;
+      const table = td.closest('table[data-section="colors"]');
+      if (!table) return;
+      // 仅在编辑模式下触发
+      if (td.getAttribute('contentEditable') !== 'true') return;
+      // 渐变色不用颜色选择器
+      const group = table.dataset.group;
+      if (group === 'gradients') return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.openFor(td);
+    }, true);
+  },
+  openFor(td) {
+    this.targetCell = td;
+    // 解析当前色值
+    const text = td.textContent.trim();
+    const parsed = this.parseColor(text);
+    this.h = parsed.h; this.s = parsed.s; this.v = parsed.v; this.a = parsed.a;
+    // 设置 canvas 尺寸
+    const rect = this.svWrap.getBoundingClientRect();
+    this.svCanvas.width = rect.width;
+    this.svCanvas.height = rect.height;
+    // 定位面板：在单元格下方
+    const tdRect = td.getBoundingClientRect();
+    let top = tdRect.bottom + 8;
+    let left = tdRect.left;
+    // 边界检测
+    if (top + 340 > window.innerHeight) top = tdRect.top - 340;
+    if (left + 280 > window.innerWidth) left = window.innerWidth - 296;
+    if (left < 8) left = 8;
+    if (top < 8) top = 8;
+    this.panel.style.top = top + 'px';
+    this.panel.style.left = left + 'px';
+    this.overlay.classList.add('visible');
+    this.panel.classList.add('visible');
+    this.renderAll();
+  },
+  close() {
+    this.overlay.classList.remove('visible');
+    this.panel.classList.remove('visible');
+    this.targetCell = null;
+  },
+  // HSV → RGB
+  hsvToRgb(h, s, v) {
+    let r, g, b;
+    const i = Math.floor(h / 60) % 6;
+    const f = h / 60 - i;
+    const p = v * (1 - s);
+    const q = v * (1 - f * s);
+    const t = v * (1 - (1 - f) * s);
+    switch (i) {
+      case 0: r = v; g = t; b = p; break;
+      case 1: r = q; g = v; b = p; break;
+      case 2: r = p; g = v; b = t; break;
+      case 3: r = p; g = q; b = v; break;
+      case 4: r = t; g = p; b = v; break;
+      case 5: r = v; g = p; b = q; break;
+    }
+    return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
+  },
+  // RGB → HSV
+  rgbToHsv(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0, s = max === 0 ? 0 : d / max, v = max;
+    if (d !== 0) {
+      switch (max) {
+        case r: h = ((g - b) / d + (g < b ? 6 : 0)); break;
+        case g: h = ((b - r) / d + 2); break;
+        case b: h = ((r - g) / d + 4); break;
+      }
+      h *= 60;
+    }
+    return { h, s, v };
+  },
+  // 解析各种颜色格式
+  parseColor(str) {
+    str = str.trim();
+    let r = 0, g = 0, b = 0, a = 1;
+    // 尝试 rgba(r,g,b,a)
+    const rgbaMatch = str.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/i);
+    if (rgbaMatch) {
+      r = parseInt(rgbaMatch[1]); g = parseInt(rgbaMatch[2]); b = parseInt(rgbaMatch[3]);
+      a = rgbaMatch[4] !== undefined ? parseFloat(rgbaMatch[4]) : 1;
+    }
+    // 尝试 HEX
+    else {
+      const hexMatch = str.match(/#([0-9a-f]{3,8})/i);
+      if (hexMatch) {
+        let hex = hexMatch[1];
+        if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+        if (hex.length === 4) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3];
+        r = parseInt(hex.substr(0,2),16);
+        g = parseInt(hex.substr(2,2),16);
+        b = parseInt(hex.substr(4,2),16);
+        if (hex.length === 8) a = parseInt(hex.substr(6,2),16) / 255;
+      }
+    }
+    const hsv = this.rgbToHsv(r, g, b);
+    return { h: hsv.h, s: hsv.s, v: hsv.v, a };
+  },
+  // 生成输出颜色字符串
+  colorString() {
+    const rgb = this.hsvToRgb(this.h, this.s, this.v);
+    if (this.a < 1) {
+      return 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (Math.round(this.a * 100) / 100) + ')';
+    }
+    return '#' + this.toHex2(rgb.r) + this.toHex2(rgb.g) + this.toHex2(rgb.b);
+  },
+  toHex2(n) { return n.toString(16).padStart(2, '0').toUpperCase(); },
+  // 渲染全部
+  renderAll() {
+    this.drawSV();
+    this.updateHueThumb();
+    this.updateAlpha();
+    this.updateSVCursor();
+    this.updatePreview();
+    this.updateInputs();
+    this.applyToCell();
+  },
+  // 绘制 SV 面板
+  drawSV() {
+    const w = this.svCanvas.width, h = this.svCanvas.height;
+    const ctx = this.svCtx;
+    // 底色 = 当前色相的纯色
+    const pureRgb = this.hsvToRgb(this.h, 1, 1);
+    ctx.fillStyle = 'rgb(' + pureRgb.r + ',' + pureRgb.g + ',' + pureRgb.b + ')';
+    ctx.fillRect(0, 0, w, h);
+    // 白色从左到右渐变
+    const whiteGrad = ctx.createLinearGradient(0, 0, w, 0);
+    whiteGrad.addColorStop(0, 'rgba(255,255,255,1)');
+    whiteGrad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = whiteGrad;
+    ctx.fillRect(0, 0, w, h);
+    // 黑色从下到上渐变
+    const blackGrad = ctx.createLinearGradient(0, 0, 0, h);
+    blackGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    blackGrad.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.fillStyle = blackGrad;
+    ctx.fillRect(0, 0, w, h);
+  },
+  updateSVCursor() {
+    const w = this.svCanvas.width, h = this.svCanvas.height;
+    const x = this.s * w;
+    const y = (1 - this.v) * h;
+    this.svCursor.style.left = x + 'px';
+    this.svCursor.style.top = y + 'px';
+    const rgb = this.hsvToRgb(this.h, this.s, this.v);
+    this.svCursor.style.background = 'rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ')';
+  },
+  updateHueThumb() {
+    const pct = this.h / 360;
+    const w = this.hueWrap.offsetWidth;
+    this.hueThumb.style.left = (pct * w) + 'px';
+    const rgb = this.hsvToRgb(this.h, 1, 1);
+    this.hueThumb.style.background = 'rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ')';
+  },
+  updateAlpha() {
+    const rgb = this.hsvToRgb(this.h, this.s, this.v);
+    this.alphaGradient.style.background = 'linear-gradient(to right, rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0), rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + '))';
+    const w = this.alphaWrap.offsetWidth;
+    this.alphaThumb.style.left = (this.a * w) + 'px';
+    this.alphaThumb.style.background = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + this.a + ')';
+  },
+  updatePreview() {
+    const rgb = this.hsvToRgb(this.h, this.s, this.v);
+    this.previewFill.style.background = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + this.a + ')';
+  },
+  updateInputs() {
+    const rgb = this.hsvToRgb(this.h, this.s, this.v);
+    if (this.a < 1) {
+      this.hexInput.value = '#' + this.toHex2(rgb.r) + this.toHex2(rgb.g) + this.toHex2(rgb.b);
+    } else {
+      this.hexInput.value = '#' + this.toHex2(rgb.r) + this.toHex2(rgb.g) + this.toHex2(rgb.b);
+    }
+    this.rInput.value = rgb.r;
+    this.gInput.value = rgb.g;
+    this.bInput.value = rgb.b;
+    this.aInput.value = Math.round(this.a * 100);
+  },
+  applyToCell() {
+    if (!this.targetCell) return;
+    const colorStr = this.colorString();
+    // 更新单元格文本（保持 code 标签）
+    const code = this.targetCell.querySelector('code');
+    if (code) {
+      code.textContent = colorStr;
+    } else {
+      this.targetCell.textContent = colorStr;
+    }
+    // 更新同行的 color-swatch 预览
+    const tr = this.targetCell.closest('tr');
+    if (tr) {
+      const swatch = tr.querySelector('.color-swatch');
+      if (swatch) swatch.style.background = colorStr;
+    }
+    // 触发编辑计数
+    onCellEdit();
+  },
+  // 拖拽处理
+  handleSV(e) {
+    const rect = this.svWrap.getBoundingClientRect();
+    let x = e.clientX - rect.left;
+    let y = e.clientY - rect.top;
+    x = Math.max(0, Math.min(x, rect.width));
+    y = Math.max(0, Math.min(y, rect.height));
+    this.s = x / rect.width;
+    this.v = 1 - y / rect.height;
+    this.updateSVCursor();
+    this.updateAlpha();
+    this.updatePreview();
+    this.updateInputs();
+    this.applyToCell();
+  },
+  handleHue(e) {
+    const rect = this.hueWrap.getBoundingClientRect();
+    let x = e.clientX - rect.left;
+    x = Math.max(0, Math.min(x, rect.width));
+    this.h = (x / rect.width) * 360;
+    this.drawSV();
+    this.updateSVCursor();
+    this.updateHueThumb();
+    this.updateAlpha();
+    this.updatePreview();
+    this.updateInputs();
+    this.applyToCell();
+  },
+  handleAlpha(e) {
+    const rect = this.alphaWrap.getBoundingClientRect();
+    let x = e.clientX - rect.left;
+    x = Math.max(0, Math.min(x, rect.width));
+    this.a = x / rect.width;
+    this.updateAlpha();
+    this.updatePreview();
+    this.updateInputs();
+    this.applyToCell();
+  },
+  onHexInput() {
+    const val = this.hexInput.value.trim();
+    const parsed = this.parseColor(val);
+    this.h = parsed.h; this.s = parsed.s; this.v = parsed.v;
+    // 保留当前 alpha 除非 hex 有 8 位
+    if (val.match(/#[0-9a-f]{8}/i)) this.a = parsed.a;
+    this.renderAll();
+  },
+  onRGBAInput() {
+    const r = Math.max(0, Math.min(255, parseInt(this.rInput.value) || 0));
+    const g = Math.max(0, Math.min(255, parseInt(this.gInput.value) || 0));
+    const b = Math.max(0, Math.min(255, parseInt(this.bInput.value) || 0));
+    const aPercent = Math.max(0, Math.min(100, parseInt(this.aInput.value) || 0));
+    this.a = aPercent / 100;
+    const hsv = this.rgbToHsv(r, g, b);
+    this.h = hsv.h; this.s = hsv.s; this.v = hsv.v;
+    this.renderAll();
+  }
+};
+
+// ===== 行内悬浮编辑按钮 =====
+function initRowEditButtons() {
+  const editIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+  document.querySelectorAll('table[data-section][data-group]').forEach(table => {
+    const rows = table.querySelectorAll('tr:not(:first-child)');
+    rows.forEach(tr => {
+      // 跳过已有按钮的行
+      if (tr.querySelector('.row-edit-btn')) return;
+      const btn = document.createElement('button');
+      btn.className = 'row-edit-btn';
+      btn.innerHTML = editIcon + ' 编辑';
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        toggleRowEdit(tr, table);
+      });
+      // 找到最后一个 td 来放置按钮
+      const lastTd = tr.querySelector('td:last-child');
+      if (lastTd) {
+        lastTd.style.position = 'relative';
+        lastTd.appendChild(btn);
+      }
+    });
+  });
+}
+
+function toggleRowEdit(tr, table) {
+  const section = table.dataset.section;
+  const isEditing = tr.classList.contains('row-editing');
+
+  if (isEditing) {
+    // 退出行编辑
+    tr.classList.remove('row-editing');
+    tr.querySelectorAll('td[data-field]').forEach(td => {
+      td.contentEditable = 'false';
+      td.removeEventListener('input', onCellEdit);
+    });
+    // 更新行内按钮样式
+    const btn = tr.querySelector('.row-edit-btn');
+    if (btn) {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+      btn.style.opacity = '';
+      btn.style.pointerEvents = '';
+    }
+  } else {
+    // 进入行编辑
+    if (!snapshotBefore) snapshotBefore = takeSnapshot();
+    tr.classList.add('row-editing');
+    tr.querySelectorAll('td[data-field]').forEach(td => {
+      td.id = td.id || ('cell_' + Math.random().toString(36).substr(2,9));
+      if (!originalData[td.id]) originalData[td.id] = td.textContent;
+      td.contentEditable = 'true';
+      td.addEventListener('input', onCellEdit);
+    });
+    // 同步顶部编辑按钮的状态
+    if (!editState[section]) {
+      editState[section] = true;
+      const sectionEl = table.closest('.section');
+      if (sectionEl) {
+        const topBtn = sectionEl.querySelector('.section-header .edit-btn');
+        if (topBtn) {
+          topBtn.classList.add('active');
+          topBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg> 编辑中';
+        }
+      }
+    }
+    // 更新行内按钮为「编辑中」
+    const btn = tr.querySelector('.row-edit-btn');
+    if (btn) {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg> 编辑中';
+      btn.style.opacity = '1';
+      btn.style.pointerEvents = 'auto';
+    }
+    showToast('已进入行编辑，点击单元格即可修改', '');
+  }
+}
+
+// ===== 点击空白区域退出编辑模式 =====
+function exitAllEditing() {
+  let hadEditing = false;
+
+  // 1. 退出所有行内编辑
+  document.querySelectorAll('tr.row-editing').forEach(tr => {
+    hadEditing = true;
+    tr.classList.remove('row-editing');
+    tr.querySelectorAll('td[data-field]').forEach(td => {
+      td.contentEditable = 'false';
+      td.removeEventListener('input', onCellEdit);
+    });
+    const btn = tr.querySelector('.row-edit-btn');
+    if (btn) {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+      btn.style.opacity = '';
+      btn.style.pointerEvents = '';
+    }
+  });
+
+  // 2. 退出所有模块级编辑
+  Object.keys(editState).forEach(section => {
+    if (editState[section]) {
+      hadEditing = true;
+      editState[section] = false;
+      const tables = document.querySelectorAll('table[data-section="' + section + '"]');
+      tables.forEach(table => {
+        table.querySelectorAll('td[data-field]').forEach(td => {
+          td.contentEditable = 'false';
+          td.removeEventListener('input', onCellEdit);
+        });
+      });
+    }
+  });
+
+  // 3. 重置所有顶部编辑按钮
+  document.querySelectorAll('.edit-btn.active').forEach(b => {
+    b.classList.remove('active');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+  });
+
+  if (hadEditing) {
+    showToast('已退出编辑模式', '');
+  }
+}
+
+document.addEventListener('click', function(e) {
+  // 检查是否有正在编辑的状态
+  const hasRowEditing = document.querySelectorAll('tr.row-editing').length > 0;
+  const hasModuleEditing = Object.values(editState).some(v => v);
+  if (!hasRowEditing && !hasModuleEditing) return;
+
+  // 点击了以下元素不退出编辑：
+  // - 编辑按钮（顶部或行内）
+  if (e.target.closest('.edit-btn') || e.target.closest('.row-edit-btn')) return;
+  // - 正在编辑的单元格（contentEditable）
+  if (e.target.closest('td[contenteditable="true"]')) return;
+  // - 保存栏
+  if (e.target.closest('.save-bar')) return;
+  // - 颜色选择器面板
+  if (e.target.closest('.cp-panel') || e.target.closest('.cp-overlay')) return;
+  // - Toast 通知
+  if (e.target.closest('.toast')) return;
+  // - 表格内部的数据行（允许在行上点击而不退出）
+  if (e.target.closest('table[data-section] td')) return;
+
+  // 点击的是空白区域，退出编辑
+  exitAllEditing();
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  CP.init();
+  initRowEditButtons();
+});
 </script>
 </body>
 </html>
