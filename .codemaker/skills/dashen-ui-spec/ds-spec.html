@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>大神 App UI 设计规范 v1.4</title>
+<title>大神 App UI 设计规范 v1.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -22,10 +22,14 @@ td { padding:11px 16px; font-size:13px; border-bottom:1px solid rgba(0,0,0,0.04)
 tr:last-child td { border-bottom:none; }
 tr:hover td { background:#FAFBFF; }
 code { background:#F0F1F5; padding:2px 7px; border-radius:5px; font-size:11.5px; font-family:"SF Mono","Fira Code",monospace; color:#FA4A4A; font-weight:500; }
-.nav { position:sticky; top:0; background:rgba(255,255,255,0.82); backdrop-filter:blur(20px) saturate(180%); -webkit-backdrop-filter:blur(20px) saturate(180%); border-bottom:1px solid rgba(0,0,0,0.06); padding:10px 24px; z-index:100; display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
-.nav .nav-label { font-size:11px; color:rgba(60,60,67,0.35); margin-right:6px; font-weight:500; letter-spacing:0.04em; }
-.nav a { color:#555; text-decoration:none; font-size:13px; font-weight:500; padding:5px 12px; border-radius:8px; transition:all 0.2s ease; cursor:pointer; }
-.nav a:hover { background:rgba(250,74,74,0.08); color:#FA4A4A; }
+.nav { position:sticky; top:0; background:rgba(255,255,255,0.88); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%); border-bottom:1px solid rgba(0,0,0,0.06); padding:0 24px; z-index:100; display:flex; align-items:center; height:48px; }
+.nav .nav-label { font-size:11px; color:rgba(60,60,67,0.35); margin-right:10px; font-weight:500; letter-spacing:0.04em; flex-shrink:0; }
+.nav-links { display:flex; align-items:center; gap:2px; position:relative; height:100%; }
+.nav a { color:rgba(60,60,67,0.55); text-decoration:none; font-size:13px; font-weight:500; padding:6px 14px; border-radius:8px; transition:color 0.25s ease, background 0.25s ease; cursor:pointer; position:relative; z-index:1; white-space:nowrap; user-select:none; }
+.nav a:hover { color:#FA4A4A; }
+.nav a.active { color:#FA4A4A; font-weight:600; }
+.nav-slider { position:absolute; bottom:0; height:3px; background:linear-gradient(90deg,#FA4A4A,#ff6b6b); border-radius:3px 3px 0 0; transition:left 0.3s cubic-bezier(0.4,0,0.2,1), width 0.3s cubic-bezier(0.4,0,0.2,1); z-index:0; pointer-events:none; }
+.nav-pill { position:absolute; top:50%; transform:translateY(-50%); height:32px; background:rgba(250,74,74,0.08); border-radius:8px; transition:left 0.3s cubic-bezier(0.4,0,0.2,1), width 0.3s cubic-bezier(0.4,0,0.2,1); z-index:0; pointer-events:none; }
 .color-swatch { display:inline-block; width:28px; height:28px; border-radius:8px; vertical-align:middle; margin-right:8px; border:1px solid rgba(0,0,0,0.06); box-shadow:0 2px 6px rgba(0,0,0,0.08); transition:transform 0.2s ease; }
 .color-swatch:hover { transform:scale(1.15); }
 .section { margin-bottom:24px; background:#fff; border-radius:16px; padding:24px; box-shadow:0 1px 3px rgba(0,0,0,0.04),0 4px 16px rgba(0,0,0,0.03); animation:fadeInUp 0.5s ease both; border:1px solid rgba(0,0,0,0.04); }
@@ -200,7 +204,7 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
 </div>
 <!-- 版本头部 -->
 <div class="version-header">
-  <div class="version-badge">v1.4</div>
+  <div class="version-badge">v1.5</div>
   <h1>🎮 大神 App UI 设计规范</h1>
   <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:16px;position:relative;">Design System for DaShen App · 可视化编辑 & 实时同步 Skill</p>
   <div class="meta">
@@ -208,14 +212,18 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
   </div>
 </div>
 
-<nav class="nav">
-  <span class="nav-label">快速跳转：</span>
-  <a href="#typography">📝 字体</a>
-  <a href="#colors">🎨 颜色</a>
-  <a href="#spacing">📐 间距</a>
-  <a href="#buttons">🔘 按钮</a>
-  <a href="#css">💻 CSS</a>
-  <a href="#changelog">📋 日志</a>
+<nav class="nav" id="mainNav">
+  <span class="nav-label">快速跳转</span>
+  <div class="nav-links" id="navLinks">
+    <div class="nav-pill" id="navPill"></div>
+    <div class="nav-slider" id="navSlider"></div>
+    <a href="#changelog" data-nav>📋 日志</a>
+    <a href="#typography" data-nav>📝 字体</a>
+    <a href="#colors" data-nav>🎨 颜色</a>
+    <a href="#spacing" data-nav>📐 间距</a>
+    <a href="#buttons" data-nav>🔘 按钮</a>
+    <a href="#css" data-nav>💻 CSS</a>
+  </div>
 </nav>
 
 <!-- 底部保存栏 -->
@@ -459,7 +467,7 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
 <div style="text-align:center;padding:48px 0 32px;margin-top:8px;">
   <div style="width:40px;height:2px;background:linear-gradient(90deg,#FA4A4A,#ff6b6b);margin:0 auto 20px;border-radius:1px;"></div>
   <div style="color:#17171B;font-size:14px;font-weight:500;margin-bottom:4px;">大神 App UI 设计规范</div>
-  <div style="color:rgba(60,60,67,0.4);font-size:12px;">v1.4 · 2025.03.04 · Powered by CodeMaker Skill</div>
+  <div style="color:rgba(60,60,67,0.4);font-size:12px;">v1.5 · 2025.03.04 · Powered by CodeMaker Skill</div>
 </div>
 
 </div>
@@ -1272,9 +1280,105 @@ document.addEventListener('click', function(e) {
   exitAllEditing();
 });
 
+// ===== 导航栏滑块 & 滚动联动 =====
+const NavTracker = {
+  links: [],
+  sections: [],
+  slider: null,
+  pill: null,
+  navLinks: null,
+  activeIndex: -1,
+  scrollTicking: false,
+
+  init() {
+    this.navLinks = document.getElementById('navLinks');
+    this.slider = document.getElementById('navSlider');
+    this.pill = document.getElementById('navPill');
+    this.links = Array.from(document.querySelectorAll('.nav a[data-nav]'));
+
+    // 收集对应的 section 元素
+    this.sections = this.links.map(a => {
+      const id = a.getAttribute('href').replace('#', '');
+      return document.getElementById(id);
+    });
+
+    // 点击导航链接
+    this.links.forEach((link, i) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.setActive(i);
+        const target = this.sections[i];
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // 滚动监听
+    window.addEventListener('scroll', () => {
+      if (!this.scrollTicking) {
+        requestAnimationFrame(() => {
+          this.onScroll();
+          this.scrollTicking = false;
+        });
+        this.scrollTicking = true;
+      }
+    }, { passive: true });
+
+    // 初始化：设置第一个为选中
+    setTimeout(() => {
+      this.onScroll();
+      if (this.activeIndex < 0) this.setActive(0);
+    }, 100);
+  },
+
+  setActive(index) {
+    if (index === this.activeIndex) return;
+    this.activeIndex = index;
+
+    // 更新 active 类
+    this.links.forEach((link, i) => {
+      link.classList.toggle('active', i === index);
+    });
+
+    // 移动滑块和背景药丸
+    const activeLink = this.links[index];
+    if (!activeLink) return;
+
+    const linkRect = activeLink.getBoundingClientRect();
+    const containerRect = this.navLinks.getBoundingClientRect();
+    const offsetLeft = linkRect.left - containerRect.left;
+
+    // 底部线条滑块
+    this.slider.style.left = offsetLeft + 'px';
+    this.slider.style.width = linkRect.width + 'px';
+
+    // 背景药丸
+    this.pill.style.left = offsetLeft + 'px';
+    this.pill.style.width = linkRect.width + 'px';
+  },
+
+  onScroll() {
+    const navHeight = 80; // nav 高度 + 偏移
+    const scrollY = window.scrollY + navHeight;
+    let currentIndex = 0;
+
+    for (let i = this.sections.length - 1; i >= 0; i--) {
+      const section = this.sections[i];
+      if (section && section.offsetTop <= scrollY) {
+        currentIndex = i;
+        break;
+      }
+    }
+
+    this.setActive(currentIndex);
+  }
+};
+
 window.addEventListener('DOMContentLoaded', () => {
   CP.init();
   initRowEditButtons();
+  NavTracker.init();
 });
 </script>
 </body>
