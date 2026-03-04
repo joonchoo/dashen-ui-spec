@@ -13,7 +13,7 @@
 ### T1 级（大字）
 | Token | family | size | style | lineHeight |
 |-------|--------|------|-------|------------|
-| T1/18/18_M | PingFang SC | 18 | Medium(500) | 24–26px |
+| T1/18/18_M | PingFang SC | 18px | Medium(500) | 24–26px |
 | T1/16/16_M | PingFang SC | 16px | Medium(500) | 24px |
 | T1/16/16_R | PingFang SC | 16px | Regular(400) | 21px |
 

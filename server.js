@@ -4,6 +4,7 @@ const path = require('path');
 const PORT = 3200;
 const SKILL_DIR = path.join(__dirname, '.codemaker', 'skills', 'dashen-ui-spec');
 const REFS_DIR = path.join(SKILL_DIR, 'references');
+const CHANGELOG_FILE = path.join(SKILL_DIR, 'changelog.json');
 
 function genTypo(d) {
   let m = '# 大神 App 字体规范（详细）\n\n## 字体族\n\n| 字体名称 | 使用场景 |\n|---------|---------|\n';
@@ -87,6 +88,39 @@ const server = http.createServer((req, res) => {
         if (p.spacing) { fs.writeFileSync(path.join(REFS_DIR, 'spacing.md'), genSpacing(p.spacing), 'utf-8'); results.spacing = true; }
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ success: true, saved: results, time: new Date().toISOString() }));
+      } catch (e) { res.writeHead(400); res.end(JSON.stringify({ success: false, error: e.message })); }
+    }); return;
+  }
+  // GET /api/changelog — 读取历史日志
+  if (req.method === 'GET' && req.url === '/api/changelog') {
+    try {
+      if (fs.existsSync(CHANGELOG_FILE)) {
+        const data = fs.readFileSync(CHANGELOG_FILE, 'utf-8');
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(data);
+      } else {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ logs: [] }));
+      }
+    } catch (e) { res.writeHead(500); res.end(JSON.stringify({ error: e.message })); }
+    return;
+  }
+  // POST /api/changelog — 追加一条日志
+  if (req.method === 'POST' && req.url === '/api/changelog') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      try {
+        const entry = JSON.parse(body);
+        let changelog = { logs: [] };
+        if (fs.existsSync(CHANGELOG_FILE)) {
+          changelog = JSON.parse(fs.readFileSync(CHANGELOG_FILE, 'utf-8'));
+        }
+        changelog.logs.push(entry);
+        fs.writeFileSync(CHANGELOG_FILE, JSON.stringify(changelog, null, 2), 'utf-8');
+        console.log('  📋 日志已记录: ' + entry.time + ' (' + entry.changes.length + ' 项变更)');
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: true, total: changelog.logs.length }));
       } catch (e) { res.writeHead(400); res.end(JSON.stringify({ success: false, error: e.message })); }
     }); return;
   }
