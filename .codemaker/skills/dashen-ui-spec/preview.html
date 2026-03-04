@@ -645,7 +645,8 @@ async function saveAllChanges() {
     });
     const data = await resp.json();
     if (data.success) {
-      showToast('✅ 已保存并同步到 Skill 文件！', 'success');
+      const syncMsg = data.saved.skillMd ? '✅ 已同步 SKILL.md + references（AI 助手已更新）' : '✅ 已保存并同步到 Skill 文件！';
+      showToast(syncMsg, 'success');
       // 计算差异
       if (snapshotBefore) {
         const snapshotAfter = takeSnapshot();

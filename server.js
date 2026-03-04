@@ -5,6 +5,151 @@ const PORT = 3200;
 const SKILL_DIR = path.join(__dirname, '.codemaker', 'skills', 'dashen-ui-spec');
 const REFS_DIR = path.join(SKILL_DIR, 'references');
 const CHANGELOG_FILE = path.join(SKILL_DIR, 'changelog.json');
+const SKILL_MD_FILE = path.join(SKILL_DIR, 'SKILL.md');
+
+// ===== 生成 SKILL.md（AI 助手读取的核心规范文件） =====
+function genSkillMd(payload) {
+  const typo = payload.typography || {};
+  const colors = payload.colors || {};
+  const spacing = payload.spacing || {};
+
+  let md = `---
+name: dashen-ui-spec
+description: 大神 App UI 设计规范 skill。包含字体规范（T1/T2/T3 字号体系、PingFang SC/MiSans 字体族）、颜色规范（文字色、品牌色、背景色、分割线色）、以及模块间距规范。当用户需要生成符合大神 App 设计规范的 UI 组件、页面或任何前端代码时使用，确保视觉风格与大神 App 保持一致。
+---
+
+# 大神 App UI 设计规范
+
+## 字体规范
+
+### 字体族
+`;
+  for (const r of (typo.fontFamily || [])) {
+    md += '- **' + r.name + '**：' + r.usage + '\n';
+  }
+
+  md += '\n### 字号体系（Token 命名）\n\n| Token | 字体 | 字号 | 字重 | 行高 |\n|-------|------|------|------|------|\n';
+  const allTokens = [...(typo.t1||[]), ...(typo.t2||[]), ...(typo.t3||[])];
+  for (const r of allTokens) {
+    md += '| ' + r.token + ' | ' + r.family + ' | ' + r.size + ' | ' + r.style.replace(/\(\d+\)/, '') + ' | ' + r.lineHeight + ' |\n';
+  }
+
+  md += `
+### 字重说明
+- Regular = 400（正文/辅助文字）
+- Medium = 500（标题/强调）
+- Semibold / Bold = 600–700（特殊标题，MiSans 场合）
+
+---
+
+## 颜色规范
+
+### 文字色
+
+| Token | 色值 | 用途 |
+|-------|------|------|
+`;
+  for (const r of (colors.textColors || [])) {
+    md += '| 文字/' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
+  }
+
+  md += '\n### 品牌色\n\n| Token | 色值 | 用途 |\n|-------|------|------|\n';
+  for (const r of (colors.brandColors || [])) {
+    md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
+  }
+
+  md += '\n### 背景色\n\n| Token | 色值 | 用途 |\n|-------|------|------|\n';
+  for (const r of (colors.bgColors || [])) {
+    md += '| 背景色/' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
+  }
+
+  md += '\n### 分割线色\n\n| Token | 色值 | 用途 |\n|-------|------|------|\n';
+  for (const r of (colors.dividerColors || [])) {
+    md += '| 分割线/' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
+  }
+
+  md += '\n### 蒙层色\n\n| Token | 色值 | 用途 |\n|-------|------|------|\n';
+  for (const r of (colors.overlayColors || [])) {
+    md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
+  }
+
+  // 间距规范
+  md += '\n---\n\n## 模块间距规范\n\n### 通用原则\n';
+  for (const r of (spacing.pageSpacing || [])) {
+    md += '- ' + r.position + '：`' + r.value + '`（' + r.desc + '）\n';
+  }
+
+  md += '\n### 常用间距值\n\n| 场景 | 间距值 |\n|------|--------|\n';
+  for (const r of (spacing.elementSpacing || [])) {
+    md += '| ' + r.scene + ' | `' + r.value + '` |\n';
+  }
+
+  md += '\n### 组件尺寸参考\n';
+  for (const r of (spacing.componentSize || [])) {
+    md += '- ' + r.component + '：' + r.size + '（' + r.note + '）\n';
+  }
+
+  md += '\n### 圆角规范\n';
+  for (const r of (spacing.borderRadius || [])) {
+    md += '- ' + r.scene + '：`' + r.value + '`\n';
+  }
+
+  // CSS 变量 — 根据实际颜色数据动态生成
+  md += `
+---
+
+## 代码生成规范
+
+### CSS 变量定义（推荐）
+\`\`\`css
+:root {
+  /* 文字色 */
+`;
+  const textColorMap = {};
+  for (const r of (colors.textColors || [])) {
+    const key = r.token.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase().replace(/-+/g, '-').replace(/^-|-$/g, '');
+    textColorMap[key] = r.value;
+    md += '  --color-text-' + key + ': ' + r.value + ';\n';
+  }
+
+  md += '\n  /* 品牌色 */\n';
+  for (const r of (colors.brandColors || [])) {
+    md += '  --color-brand-red: ' + r.value + ';\n';
+  }
+
+  md += '\n  /* 背景色 */\n';
+  for (const r of (colors.bgColors || [])) {
+    const key = r.token.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase().replace(/-+/g, '-').replace(/^-|-$/g, '');
+    md += '  --color-bg-' + key + ': ' + r.value + ';\n';
+  }
+
+  md += '\n  /* 分割线 */\n';
+  for (const r of (colors.dividerColors || [])) {
+    md += '  --color-divider: ' + r.value + ';\n';
+  }
+
+  md += `
+  /* 字体 */
+  --font-primary: "PingFang SC", -apple-system, sans-serif;
+  --font-number: "MiSans", "PingFang SC", sans-serif;
+}
+\`\`\`
+
+### 使用规范
+1. **字体**：中文内容优先 \`PingFang SC\`，数字/特殊标题用 \`MiSans\`
+2. **颜色**：严格按 Token 使用，不得随意使用未定义色值
+3. **间距**：以 \`9px\` 为基础单位，模块间距为其倍数
+4. **圆角**：卡片统一 \`12px\`，小标签 \`6–8px\`
+5. **字重**：标题 Medium(500)，正文 Regular(400)，强调用 Semibold/Bold
+
+### 参考文件
+- 详细字体规范：见 \`references/typography.md\`
+- 详细颜色规范：见 \`references/colors.md\`
+- 间距规范示例：见 \`references/spacing.md\`
+`;
+
+  return md;
+}
 
 function genTypo(d) {
   let m = '# 大神 App 字体规范（详细）\n\n## 字体族\n\n| 字体名称 | 使用场景 |\n|---------|---------|\n';
@@ -83,9 +228,17 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const p = JSON.parse(body), results = {};
+        // 1. 更新 references/ 下的详细 md 文件
         if (p.typography) { fs.writeFileSync(path.join(REFS_DIR, 'typography.md'), genTypo(p.typography), 'utf-8'); results.typography = true; }
         if (p.colors) { fs.writeFileSync(path.join(REFS_DIR, 'colors.md'), genColors(p.colors), 'utf-8'); results.colors = true; }
         if (p.spacing) { fs.writeFileSync(path.join(REFS_DIR, 'spacing.md'), genSpacing(p.spacing), 'utf-8'); results.spacing = true; }
+        // 2. ★ 核心：同步更新 SKILL.md（CodeMaker / Trae AI 读取的主文件）
+        if (p.typography || p.colors || p.spacing) {
+          const skillMdContent = genSkillMd(p);
+          fs.writeFileSync(SKILL_MD_FILE, skillMdContent, 'utf-8');
+          results.skillMd = true;
+          console.log('  ✅ SKILL.md 已同步更新（AI 助手将读取最新规范）');
+        }
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ success: true, saved: results, time: new Date().toISOString() }));
       } catch (e) { res.writeHead(400); res.end(JSON.stringify({ success: false, error: e.message })); }
@@ -132,5 +285,6 @@ server.listen(PORT, () => {
   console.log('  ────────────────────────────────────');
   console.log('  📍 访问地址: http://localhost:' + PORT);
   console.log('  📁 Skill 路径: ' + SKILL_DIR);
-  console.log('  💡 编辑后点击保存，自动同步到 .md 文件\n');
+  console.log('  💡 编辑后点击保存，自动同步到 SKILL.md + references/*.md');
+  console.log('  🔄 CodeMaker & Trae 的 AI 助手将自动读取最新规范\n');
 });
