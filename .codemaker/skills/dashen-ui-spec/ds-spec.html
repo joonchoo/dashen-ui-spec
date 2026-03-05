@@ -8,20 +8,70 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* ─── Design Tokens (CSS Custom Properties) ─── */
+:root {
+  /* 品牌 & 主题色 */
+  --ds-brand:        #FA4A4A;
+  --ds-brand-light:  #ff6b6b;
+  --ds-brand-bg:     rgba(250,74,74,0.06);
+  --ds-brand-bg-alt: rgba(250,74,74,0.08);
+  --ds-brand-shadow: rgba(250,74,74,0.3);
+
+  /* 文字色 */
+  --ds-text-primary:   #17171B;
+  --ds-text-body:      #2d2d35;
+  --ds-text-secondary: rgba(60,60,67,0.6);
+  --ds-text-tertiary:  rgba(60,60,67,0.5);
+  --ds-text-hint:      rgba(60,60,67,0.35);
+  --ds-text-weak:      rgba(60,60,67,0.4);
+
+  /* 背景 & 表面色 */
+  --ds-bg-page:    #F5F6FA;
+  --ds-bg-surface: #FFFFFF;
+  --ds-bg-hover:   #FAFBFF;
+  --ds-bg-muted:   #F8F9FC;
+  --ds-bg-code:    #F0F1F5;
+  --ds-bg-input:   #F8F9FC;
+
+  /* 边框 & 分割线 */
+  --ds-border-light:  rgba(0,0,0,0.04);
+  --ds-border-normal: rgba(0,0,0,0.06);
+  --ds-border-medium: rgba(0,0,0,0.08);
+
+  /* 阴影 */
+  --ds-shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03);
+  --ds-shadow-sm:   0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+
+  /* 字体族 */
+  --ds-font-sans:  "Inter","PingFang SC",-apple-system,sans-serif;
+  --ds-font-mono:  "SF Mono","Fira Code",monospace;
+
+  /* 圆角 */
+  --ds-radius-sm:  5px;
+  --ds-radius-md:  8px;
+  --ds-radius-lg:  12px;
+  --ds-radius-xl:  16px;
+
+  /* 过渡 */
+  --ds-ease-smooth: cubic-bezier(0.4,0,0.2,1);
+  --ds-duration:    0.25s;
+}
+
+/* ─── Reset & Base ─── */
 @keyframes fadeInUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; } }
 * { margin:0; padding:0; box-sizing:border-box; }
 html { scroll-behavior:smooth; scroll-padding-top:80px; }
-body { font-family:"Inter","PingFang SC",-apple-system,sans-serif; background:#F5F6FA; color:#17171B; line-height:1.6; -webkit-font-smoothing:antialiased; }
+body { font-family:var(--ds-font-sans); background:var(--ds-bg-page); color:var(--ds-text-primary); line-height:1.6; -webkit-font-smoothing:antialiased; }
 .container { max-width:960px; margin:0 auto; padding:32px 24px; }
-h2 { font-size:18px; font-weight:700; margin:0; padding:0; color:#17171B; border-bottom:none; display:flex; align-items:center; gap:10px; letter-spacing:-0.01em; }
-h3 { font-size:13px; font-weight:600; margin:20px 0 8px; color:rgba(60,60,67,0.5); text-transform:uppercase; letter-spacing:0.08em; }
-table { width:100%; border-collapse:separate; border-spacing:0; margin:8px 0 16px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.04),0 4px 12px rgba(0,0,0,0.03); }
-th { background:#F8F9FC; color:rgba(60,60,67,0.6); padding:10px 16px; text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; border-bottom:1px solid rgba(0,0,0,0.06); }
-td { padding:11px 16px; font-size:13px; border-bottom:1px solid rgba(0,0,0,0.04); color:#2d2d35; transition:background 0.2s ease; }
+h2 { font-size:18px; font-weight:700; margin:0; padding:0; color:var(--ds-text-primary); border-bottom:none; display:flex; align-items:center; gap:10px; letter-spacing:-0.01em; }
+h3 { font-size:13px; font-weight:600; margin:20px 0 8px; color:var(--ds-text-tertiary); text-transform:uppercase; letter-spacing:0.08em; }
+table { width:100%; border-collapse:separate; border-spacing:0; margin:8px 0 16px; background:var(--ds-bg-surface); border-radius:var(--ds-radius-lg); overflow:hidden; box-shadow:var(--ds-shadow-sm); }
+th { background:var(--ds-bg-muted); color:var(--ds-text-secondary); padding:10px 16px; text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; border-bottom:1px solid var(--ds-border-normal); }
+td { padding:11px 16px; font-size:13px; border-bottom:1px solid var(--ds-border-light); color:var(--ds-text-body); transition:background var(--ds-duration) ease; }
 tr:last-child td { border-bottom:none; }
-tr:hover td { background:#FAFBFF; }
-code { background:#F0F1F5; padding:2px 7px; border-radius:5px; font-size:11.5px; font-family:"SF Mono","Fira Code",monospace; color:#FA4A4A; font-weight:500; }
+tr:hover td { background:var(--ds-bg-hover); }
+code { background:var(--ds-bg-code); padding:2px 7px; border-radius:var(--ds-radius-sm); font-size:11.5px; font-family:var(--ds-font-mono); color:var(--ds-brand); font-weight:500; }
 .nav { position:sticky; top:0; background:rgba(255,255,255,0.88); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%); border-bottom:1px solid rgba(0,0,0,0.06); padding:0 24px; z-index:100; display:flex; align-items:center; height:48px; }
 .nav .nav-label { font-size:11px; color:rgba(60,60,67,0.35); margin-right:10px; font-weight:500; letter-spacing:0.04em; flex-shrink:0; }
 .nav-links { display:flex; align-items:center; gap:2px; position:relative; height:100%; }
@@ -203,14 +253,14 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
   </div>
 </div>
 <!-- 版本头部 -->
-<div class="version-header">
+<header class="version-header">
   <div class="version-badge">v1.5</div>
   <h1>🎮 大神 App UI 设计规范</h1>
   <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:16px;position:relative;">Design System for DaShen App · 可视化编辑 & 实时同步 Skill</p>
   <div class="meta">
     <span>📅 2025.03.04</span><span>·</span><span>📁 dashen-ui-spec/</span><span>·</span><span>📐 字体 · 颜色 · 间距</span>
   </div>
-</div>
+</header>
 
 <nav class="nav" id="mainNav">
   <span class="nav-label">快速跳转</span>

@@ -1,11 +1,53 @@
+/**
+ * 大神 App UI 设计规范 — 本地编辑服务
+ *
+ * 职责：
+ *   1. 提供 ds-spec.html 可视化编辑页面
+ *   2. /api/save — 将编辑的设计参数写入 references/*.md + SKILL.md
+ *   3. /api/changelog — 追加 / 读取变更日志
+ *
+ * 启动：npm start | npm run dev（Node 18+ 自动重载）
+ */
+
 const http = require('http');
-const fs = require('fs');
+const fs   = require('fs');
 const path = require('path');
-const PORT = 3200;
-const SKILL_DIR = path.join(__dirname, '.codemaker', 'skills', 'dashen-ui-spec');
-const REFS_DIR = path.join(SKILL_DIR, 'references');
+
+// ─── 路径常量 ────────────────────────────────────────────────
+const PORT           = 3200;
+const SKILL_DIR      = path.join(__dirname, '.codemaker', 'skills', 'dashen-ui-spec');
+const REFS_DIR       = path.join(SKILL_DIR, 'references');
 const CHANGELOG_FILE = path.join(SKILL_DIR, 'changelog.json');
-const SKILL_MD_FILE = path.join(SKILL_DIR, 'SKILL.md');
+const SKILL_MD_FILE  = path.join(SKILL_DIR, 'SKILL.md');
+
+// ─── 通用响应头 ─────────────────────────────────────────────
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin':  '*',
+  'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+const JSON_HDR = { 'Content-Type': 'application/json; charset=utf-8' };
+const HTML_HDR = { 'Content-Type': 'text/html; charset=utf-8' };
+
+/** 读取请求 body（Promise 化） */
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', chunk => chunks.push(chunk));
+    req.on('end', () => resolve(Buffer.concat(chunks).toString()));
+    req.on('error', reject);
+  });
+}
+/** JSON 成功响应 */
+function jsonOk(res, data) {
+  res.writeHead(200, { ...CORS_HEADERS, ...JSON_HDR });
+  res.end(JSON.stringify(data));
+}
+/** JSON 错误响应 */
+function jsonErr(res, status, message) {
+  res.writeHead(status, { ...CORS_HEADERS, ...JSON_HDR });
+  res.end(JSON.stringify({ success: false, error: message }));
+}
 
 // ===== 生成 SKILL.md（AI 助手读取的核心规范文件） =====
 function genSkillMd(payload) {
@@ -201,90 +243,131 @@ function genSpacing(d) {
   return m;
 }
 
+// ═══════════════════════════════════════════════════════════════
+//  路由处理函数
+// ═══════════════════════════════════════════════════════════════
+
+function serveEditorPage(_req, res) {
+  fs.readFile(path.join(SKILL_DIR, 'ds-spec.html'), (err, data) => {
+    if (err) { res.writeHead(500, CORS_HEADERS); res.end('Internal Server Error'); return; }
+    res.writeHead(200, { ...CORS_HEADERS, ...HTML_HDR });
+    res.end(data);
+  });
+}
+
+function handleReadRefs(_req, res) {
+  try {
+    const typography = fs.readFileSync(path.join(REFS_DIR, 'typography.md'), 'utf-8');
+    const colors     = fs.readFileSync(path.join(REFS_DIR, 'colors.md'), 'utf-8');
+    const spacing    = fs.readFileSync(path.join(REFS_DIR, 'spacing.md'), 'utf-8');
+    jsonOk(res, { typography, colors, spacing });
+  } catch (err) {
+    jsonErr(res, 500, err.message);
+  }
+}
+
+async function handleSave(req, res) {
+  try {
+    const body    = await readBody(req);
+    const payload = JSON.parse(body);
+    const results = {};
+
+    // 1. 更新 references/*.md
+    if (payload.typography) {
+      fs.writeFileSync(path.join(REFS_DIR, 'typography.md'), genTypo(payload.typography), 'utf-8');
+      results.typography = true;
+    }
+    if (payload.colors) {
+      fs.writeFileSync(path.join(REFS_DIR, 'colors.md'), genColors(payload.colors), 'utf-8');
+      results.colors = true;
+    }
+    if (payload.spacing) {
+      fs.writeFileSync(path.join(REFS_DIR, 'spacing.md'), genSpacing(payload.spacing), 'utf-8');
+      results.spacing = true;
+    }
+
+    // 2. ★ 核心：同步更新 SKILL.md
+    if (payload.typography || payload.colors || payload.spacing) {
+      fs.writeFileSync(SKILL_MD_FILE, genSkillMd(payload), 'utf-8');
+      results.skillMd = true;
+      console.log('  ✅ SKILL.md 已同步更新（AI 助手将读取最新规范）');
+    }
+
+    jsonOk(res, { success: true, saved: results, time: new Date().toISOString() });
+  } catch (err) {
+    jsonErr(res, 400, err.message);
+  }
+}
+
+function handleGetChangelog(_req, res) {
+  try {
+    if (fs.existsSync(CHANGELOG_FILE)) {
+      jsonOk(res, JSON.parse(fs.readFileSync(CHANGELOG_FILE, 'utf-8')));
+    } else {
+      jsonOk(res, { logs: [] });
+    }
+  } catch (err) {
+    jsonErr(res, 500, err.message);
+  }
+}
+
+async function handlePostChangelog(req, res) {
+  try {
+    const entry = JSON.parse(await readBody(req));
+
+    let changelog = { logs: [] };
+    if (fs.existsSync(CHANGELOG_FILE)) {
+      changelog = JSON.parse(fs.readFileSync(CHANGELOG_FILE, 'utf-8'));
+    }
+
+    changelog.logs.push(entry);
+    fs.writeFileSync(CHANGELOG_FILE, JSON.stringify(changelog, null, 2), 'utf-8');
+    console.log(`  📋 日志已记录: ${entry.time} (${entry.changes.length} 项变更)`);
+
+    jsonOk(res, { success: true, total: changelog.logs.length });
+  } catch (err) {
+    jsonErr(res, 400, err.message);
+  }
+}
+
+// ─── 路由表 ──────────────────────────────────────────────────
+const routes = {
+  'GET /':              serveEditorPage,
+  'GET /ds-spec.html':  serveEditorPage,
+  'GET /api/read':      handleReadRefs,
+  'POST /api/save':     handleSave,
+  'GET /api/changelog':  handleGetChangelog,
+  'POST /api/changelog': handlePostChangelog,
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  HTTP 服务
+// ═══════════════════════════════════════════════════════════════
+
 const server = http.createServer((req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') { res.writeHead(200); res.end(); return; }
-  if (req.method === 'GET' && (req.url === '/' || req.url === '/ds-spec.html')) {
-    fs.readFile(path.join(SKILL_DIR, 'ds-spec.html'), (e, data) => {
-      if (e) { res.writeHead(500); res.end('Error'); return; }
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(data);
-    }); return;
+  // 统一设置 CORS
+  Object.entries(CORS_HEADERS).forEach(([k, v]) => res.setHeader(k, v));
+
+  // Preflight
+  if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+
+  // 路由匹配
+  const handler = routes[`${req.method} ${req.url}`];
+  if (handler) {
+    handler(req, res);
+  } else {
+    res.writeHead(404);
+    res.end('Not Found');
   }
-  if (req.method === 'GET' && req.url === '/api/read') {
-    try {
-      const t = fs.readFileSync(path.join(REFS_DIR, 'typography.md'), 'utf-8');
-      const c = fs.readFileSync(path.join(REFS_DIR, 'colors.md'), 'utf-8');
-      const s = fs.readFileSync(path.join(REFS_DIR, 'spacing.md'), 'utf-8');
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ typography: t, colors: c, spacing: s }));
-    } catch (e) { res.writeHead(500); res.end(JSON.stringify({ error: e.message })); }
-    return;
-  }
-  if (req.method === 'POST' && req.url === '/api/save') {
-    let body = '';
-    req.on('data', c => body += c);
-    req.on('end', () => {
-      try {
-        const p = JSON.parse(body), results = {};
-        // 1. 更新 references/ 下的详细 md 文件
-        if (p.typography) { fs.writeFileSync(path.join(REFS_DIR, 'typography.md'), genTypo(p.typography), 'utf-8'); results.typography = true; }
-        if (p.colors) { fs.writeFileSync(path.join(REFS_DIR, 'colors.md'), genColors(p.colors), 'utf-8'); results.colors = true; }
-        if (p.spacing) { fs.writeFileSync(path.join(REFS_DIR, 'spacing.md'), genSpacing(p.spacing), 'utf-8'); results.spacing = true; }
-        // 2. ★ 核心：同步更新 SKILL.md（CodeMaker / Trae AI 读取的主文件）
-        if (p.typography || p.colors || p.spacing) {
-          const skillMdContent = genSkillMd(p);
-          fs.writeFileSync(SKILL_MD_FILE, skillMdContent, 'utf-8');
-          results.skillMd = true;
-          console.log('  ✅ SKILL.md 已同步更新（AI 助手将读取最新规范）');
-        }
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ success: true, saved: results, time: new Date().toISOString() }));
-      } catch (e) { res.writeHead(400); res.end(JSON.stringify({ success: false, error: e.message })); }
-    }); return;
-  }
-  // GET /api/changelog — 读取历史日志
-  if (req.method === 'GET' && req.url === '/api/changelog') {
-    try {
-      if (fs.existsSync(CHANGELOG_FILE)) {
-        const data = fs.readFileSync(CHANGELOG_FILE, 'utf-8');
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(data);
-      } else {
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ logs: [] }));
-      }
-    } catch (e) { res.writeHead(500); res.end(JSON.stringify({ error: e.message })); }
-    return;
-  }
-  // POST /api/changelog — 追加一条日志
-  if (req.method === 'POST' && req.url === '/api/changelog') {
-    let body = '';
-    req.on('data', c => body += c);
-    req.on('end', () => {
-      try {
-        const entry = JSON.parse(body);
-        let changelog = { logs: [] };
-        if (fs.existsSync(CHANGELOG_FILE)) {
-          changelog = JSON.parse(fs.readFileSync(CHANGELOG_FILE, 'utf-8'));
-        }
-        changelog.logs.push(entry);
-        fs.writeFileSync(CHANGELOG_FILE, JSON.stringify(changelog, null, 2), 'utf-8');
-        console.log('  📋 日志已记录: ' + entry.time + ' (' + entry.changes.length + ' 项变更)');
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ success: true, total: changelog.logs.length }));
-      } catch (e) { res.writeHead(400); res.end(JSON.stringify({ success: false, error: e.message })); }
-    }); return;
-  }
-  res.writeHead(404); res.end('Not Found');
 });
 
 server.listen(PORT, () => {
-  console.log('\n  🎮 大神 App UI 设计规范 — 编辑服务已启动');
+  console.log('');
+  console.log('  🎮 大神 App UI 设计规范 — 编辑服务已启动');
   console.log('  ────────────────────────────────────');
-  console.log('  📍 访问地址: http://localhost:' + PORT);
-  console.log('  📁 Skill 路径: ' + SKILL_DIR);
+  console.log(`  📍 访问地址: http://localhost:${PORT}`);
+  console.log(`  📁 Skill 路径: ${SKILL_DIR}`);
   console.log('  💡 编辑后点击保存，自动同步到 SKILL.md + references/*.md');
-  console.log('  🔄 CodeMaker & Trae 的 AI 助手将自动读取最新规范\n');
+  console.log('  🔄 CodeMaker & Trae 的 AI 助手将自动读取最新规范');
+  console.log('');
 });
