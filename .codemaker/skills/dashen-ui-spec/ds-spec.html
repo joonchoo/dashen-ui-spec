@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
 /* ─── Design Tokens (CSS Custom Properties) ─── */
 :root {
@@ -64,14 +65,15 @@
 html { scroll-behavior:smooth; scroll-padding-top:80px; }
 body { font-family:var(--ds-font-sans); background:var(--ds-bg-page); color:var(--ds-text-primary); line-height:1.6; -webkit-font-smoothing:antialiased; }
 .container { max-width:960px; margin:0 auto; padding:32px 24px; }
-h2 { font-size:18px; font-weight:700; margin:0; padding:0; color:var(--ds-text-primary); border-bottom:none; display:flex; align-items:center; gap:10px; letter-spacing:-0.01em; }
-h3 { font-size:13px; font-weight:600; margin:20px 0 8px; color:var(--ds-text-tertiary); text-transform:uppercase; letter-spacing:0.08em; }
-table { width:100%; border-collapse:separate; border-spacing:0; margin:8px 0 16px; background:var(--ds-bg-surface); border-radius:var(--ds-radius-lg); overflow:hidden; box-shadow:var(--ds-shadow-sm); }
-th { background:var(--ds-bg-muted); color:var(--ds-text-secondary); padding:10px 16px; text-align:left; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; border-bottom:1px solid var(--ds-border-normal); }
-td { padding:11px 16px; font-size:13px; border-bottom:1px solid var(--ds-border-light); color:var(--ds-text-body); transition:background var(--ds-duration) ease; }
+h2 { font-size:20px; font-weight:700; margin:0; padding:0; color:var(--ds-text-primary); border-bottom:none; display:flex; align-items:center; gap:10px; letter-spacing:-0.02em; }
+h3 { font-size:12px; font-weight:600; margin:28px 0 10px; color:var(--ds-text-hint); text-transform:uppercase; letter-spacing:0.1em; position:relative; padding-left:10px; }
+h3::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:14px; border-radius:2px; background:var(--ds-brand); opacity:0.5; }
+table { width:100%; border-collapse:separate; border-spacing:0; margin:6px 0 12px; background:var(--ds-bg-surface); border-radius:var(--ds-radius-lg); overflow:hidden; border:1px solid var(--ds-border-light); }
+th { background:var(--ds-bg-muted); color:var(--ds-text-hint); padding:10px 20px; text-align:left; font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; border-bottom:1px solid var(--ds-border-normal); vertical-align:middle; white-space:nowrap; }
+td { padding:16px 20px; font-size:13.5px; border-bottom:1px solid var(--ds-border-light); color:var(--ds-text-body); transition:background var(--ds-duration) ease; vertical-align:middle; line-height:1.5; }
 tr:last-child td { border-bottom:none; }
-tr:hover td { background:var(--ds-bg-hover); }
-code { background:var(--ds-bg-code); padding:2px 7px; border-radius:var(--ds-radius-sm); font-size:11.5px; font-family:var(--ds-font-mono); color:var(--ds-brand); font-weight:500; }
+tr:hover td { background:rgba(250,74,74,0.015); }
+code { background:rgba(250,74,74,0.05); padding:3px 8px; border-radius:6px; font-size:12px; font-family:var(--ds-font-mono); color:var(--ds-brand); font-weight:500; vertical-align:middle; border:1px solid rgba(250,74,74,0.08); letter-spacing:0.02em; }
 .nav { position:sticky; top:0; background:rgba(255,255,255,0.88); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%); border-bottom:1px solid rgba(0,0,0,0.06); padding:0 24px; z-index:100; display:flex; align-items:center; height:48px; }
 .nav .nav-label { font-size:11px; color:rgba(60,60,67,0.35); margin-right:10px; font-weight:500; letter-spacing:0.04em; flex-shrink:0; }
 .nav-links { display:flex; align-items:center; gap:2px; position:relative; height:100%; }
@@ -80,14 +82,15 @@ code { background:var(--ds-bg-code); padding:2px 7px; border-radius:var(--ds-rad
 .nav a.active { color:#FA4A4A; font-weight:600; }
 .nav-slider { position:absolute; bottom:0; height:3px; background:linear-gradient(90deg,#FA4A4A,#ff6b6b); border-radius:3px 3px 0 0; transition:left 0.3s cubic-bezier(0.4,0,0.2,1), width 0.3s cubic-bezier(0.4,0,0.2,1); z-index:0; pointer-events:none; }
 .nav-pill { position:absolute; top:50%; transform:translateY(-50%); height:32px; background:rgba(250,74,74,0.08); border-radius:8px; transition:left 0.3s cubic-bezier(0.4,0,0.2,1), width 0.3s cubic-bezier(0.4,0,0.2,1); z-index:0; pointer-events:none; }
-.color-swatch { display:inline-block; width:28px; height:28px; border-radius:8px; vertical-align:middle; margin-right:8px; border:1px solid rgba(0,0,0,0.06); box-shadow:0 2px 6px rgba(0,0,0,0.08); transition:transform 0.2s ease; }
-.color-swatch:hover { transform:scale(1.15); }
-.section { margin-bottom:24px; background:#fff; border-radius:16px; padding:24px; box-shadow:0 1px 3px rgba(0,0,0,0.04),0 4px 16px rgba(0,0,0,0.03); animation:fadeInUp 0.5s ease both; border:1px solid rgba(0,0,0,0.04); }
-.tip { background:linear-gradient(135deg,rgba(250,74,74,0.04)0%,rgba(250,74,74,0.08)100%); border-left:3px solid #FA4A4A; padding:14px 18px; border-radius:0 10px 10px 0; margin:14px 0; font-size:13px; color:rgba(60,60,67,0.7); line-height:1.6; }
+.color-swatch { display:inline-block; width:34px; height:34px; border-radius:50%; vertical-align:middle; border:1.5px solid rgba(0,0,0,0.06); box-shadow:0 1px 4px rgba(0,0,0,0.06),0 0 0 3px rgba(0,0,0,0.02); transition:transform 0.25s cubic-bezier(0.4,0,0.2,1),box-shadow 0.25s ease; cursor:default; }
+.color-swatch:hover { transform:scale(1.18); box-shadow:0 3px 12px rgba(0,0,0,0.1),0 0 0 3px rgba(0,0,0,0.03); }
+.section { margin-bottom:20px; background:#fff; border-radius:18px; padding:28px 28px 20px; box-shadow:0 1px 2px rgba(0,0,0,0.03),0 2px 12px rgba(0,0,0,0.02); animation:fadeInUp 0.5s ease both; border:1px solid rgba(0,0,0,0.05); transition:box-shadow 0.3s ease,border-color 0.3s ease; }
+.section:hover { box-shadow:0 2px 4px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.04); border-color:rgba(0,0,0,0.07); }
+.tip { background:var(--ds-bg-muted); border-left:3px solid var(--ds-brand); padding:14px 18px; border-radius:0 12px 12px 0; margin:16px 0; font-size:13px; color:var(--ds-text-weak); line-height:1.7; }
 .version-header { background:linear-gradient(135deg,#0F0F13 0%,#1a1a24 50%,#24242e 100%); color:#fff; padding:56px 24px 48px; text-align:center; position:relative; overflow:hidden; }
 .version-header::before { content:''; position:absolute; top:0; left:0; right:0; bottom:0; background:radial-gradient(circle at 30% 20%,rgba(250,74,74,0.12)0%,transparent 60%),radial-gradient(circle at 70% 80%,rgba(99,102,241,0.08)0%,transparent 50%); pointer-events:none; }
 .version-header h1 { color:#fff; margin:0 0 10px; font-size:30px; font-weight:700; letter-spacing:-0.03em; position:relative; }
-.version-header .version-badge { display:inline-block; background:linear-gradient(135deg,#FA4A4A,#ff6b6b); color:#fff; padding:5px 16px; border-radius:20px; font-size:11px; font-weight:700; margin-bottom:16px; letter-spacing:0.06em; text-transform:uppercase; box-shadow:0 2px 12px rgba(250,74,74,0.3); position:relative; }
+.version-header .version-badge { display:inline-block; background:rgba(255,255,255,0.12); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); color:rgba(255,255,255,0.7); padding:5px 16px; border-radius:20px; font-size:11px; font-weight:600; margin-bottom:16px; letter-spacing:0.06em; text-transform:uppercase; box-shadow:none; border:1px solid rgba(255,255,255,0.15); position:relative; }
 .version-header .meta { color:rgba(255,255,255,0.35); font-size:12px; position:relative; }
 .version-header .meta span { margin:0 6px; }
 .changelog { background:#FAFBFF; border-radius:12px; padding:20px; margin:16px 0 0; border:1px solid rgba(0,0,0,0.04); }
@@ -99,9 +102,9 @@ code { background:var(--ds-bg-code); padding:2px 7px; border-radius:var(--ds-rad
 button { font-family:inherit; }
 /* ===== 编辑功能样式 ===== */
 .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
-.edit-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 14px; border:1px solid rgba(0,0,0,0.08); border-radius:8px; background:#fff; color:#555; font-size:12px; font-weight:500; cursor:pointer; transition:all 0.2s ease; }
-.edit-btn:hover { background:rgba(250,74,74,0.06); color:#FA4A4A; border-color:rgba(250,74,74,0.2); }
-.edit-btn.active { background:#FA4A4A; color:#fff; border-color:#FA4A4A; }
+.edit-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 16px; border:1px solid rgba(0,0,0,0.06); border-radius:20px; background:var(--ds-bg-muted); color:var(--ds-text-weak); font-size:12px; font-weight:500; cursor:pointer; transition:all 0.25s cubic-bezier(0.4,0,0.2,1); }
+.edit-btn:hover { background:rgba(250,74,74,0.06); color:var(--ds-brand); border-color:rgba(250,74,74,0.15); }
+.edit-btn.active { background:var(--ds-brand); color:#fff; border-color:var(--ds-brand); }
 .edit-btn svg { width:14px; height:14px; }
 /* 行内悬浮编辑按钮 */
 table[data-section] tr { position:relative; }
@@ -128,9 +131,10 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
 .toast.error { background:#DC2626; }
 .change-count { display:inline-flex; align-items:center; justify-content:center; background:#FA4A4A; color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; border-radius:10px; padding:0 6px; margin-left:6px; }
 /* ===== 更新日志样式 ===== */
-.changelog-section { margin-bottom:24px; background:#fff; border-radius:16px; padding:24px; box-shadow:0 1px 3px rgba(0,0,0,0.04),0 4px 16px rgba(0,0,0,0.03); border:1px solid rgba(0,0,0,0.04); }
-.log-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 14px; border:1px solid rgba(0,0,0,0.08); border-radius:8px; background:#fff; color:#555; font-size:12px; font-weight:500; cursor:pointer; transition:all 0.2s ease; }
-.log-btn:hover { background:rgba(250,74,74,0.06); color:#FA4A4A; border-color:rgba(250,74,74,0.2); }
+.changelog-section { margin-bottom:20px; background:#fff; border-radius:18px; padding:28px 28px 20px; box-shadow:0 1px 2px rgba(0,0,0,0.03),0 2px 12px rgba(0,0,0,0.02); border:1px solid rgba(0,0,0,0.05); transition:box-shadow 0.3s ease,border-color 0.3s ease; }
+.changelog-section:hover { box-shadow:0 2px 4px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.04); border-color:rgba(0,0,0,0.07); }
+.log-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 16px; border:1px solid rgba(0,0,0,0.06); border-radius:20px; background:var(--ds-bg-muted); color:var(--ds-text-weak); font-size:12px; font-weight:500; cursor:pointer; transition:all 0.25s cubic-bezier(0.4,0,0.2,1); }
+.log-btn:hover { background:rgba(250,74,74,0.06); color:var(--ds-brand); border-color:rgba(250,74,74,0.15); }
 .log-btn svg { width:14px; height:14px; }
 .log-btn.has-pending { background:#FA4A4A; color:#fff; border-color:#FA4A4A; animation:pulse 2s infinite; }
 @keyframes pulse { 0%,100% { box-shadow:0 0 0 0 rgba(250,74,74,0.3); } 50% { box-shadow:0 0 0 6px rgba(250,74,74,0); } }
@@ -188,19 +192,69 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
 .cp-preview-swatch { width:28px; height:28px; border-radius:6px; border:1px solid rgba(0,0,0,0.08); overflow:hidden; position:relative; flex-shrink:0; }
 .cp-preview-swatch .cp-checkerboard { position:absolute; inset:0; background-image:linear-gradient(45deg,#e0e0e0 25%,transparent 25%),linear-gradient(-45deg,#e0e0e0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e0e0e0 75%),linear-gradient(-45deg,transparent 75%,#e0e0e0 75%); background-size:8px 8px; background-position:0 0,0 4px,4px -4px,-4px 0; }
 .cp-preview-swatch .cp-preview-fill { position:absolute; inset:0; }
+/* ===== 下载按钮样式 ===== */
+.download-bar { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:20px; position:relative; }
+.download-btn { display:inline-flex; align-items:center; gap:8px; padding:12px 28px; background:linear-gradient(135deg,#FA4A4A,#ff6b6b); color:#fff; border:none; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.25s cubic-bezier(0.4,0,0.2,1); letter-spacing:0.02em; position:relative; overflow:hidden; box-shadow:0 4px 16px rgba(250,74,74,0.35); }
+.download-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent); pointer-events:none; }
+.download-btn:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(250,74,74,0.45); filter:brightness(1.05); }
+.download-btn:active { transform:translateY(0); box-shadow:0 2px 8px rgba(250,74,74,0.3); }
+.download-btn svg { width:18px; height:18px; flex-shrink:0; }
+.download-btn .btn-sub { font-size:11px; font-weight:400; color:rgba(255,255,255,0.7); margin-left:2px; }
+.download-btn.downloading { pointer-events:none; opacity:0.7; }
+@keyframes downloadPulse { 0%,100% { box-shadow:0 0 0 0 rgba(250,74,74,0.4); } 50% { box-shadow:0 0 0 8px rgba(250,74,74,0); } }
+.download-btn.download-success { background:linear-gradient(135deg,#059669,#34d399)!important; box-shadow:0 4px 16px rgba(5,150,105,0.35)!important; animation:downloadPulse 0.6s ease; }
+/* ===== 权限弹窗样式 ===== */
+.modal-overlay { position:fixed; inset:0; z-index:500; background:rgba(0,0,0,0.35); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.25s ease; }
+.modal-overlay.visible { opacity:1; pointer-events:auto; }
+.modal-box { background:#fff; border-radius:16px; padding:32px 28px 24px; max-width:340px; width:90%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.15),0 4px 16px rgba(0,0,0,0.08); transform:scale(0.9) translateY(12px); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+.modal-overlay.visible .modal-box { transform:scale(1) translateY(0); }
+.modal-icon { font-size:40px; margin-bottom:12px; line-height:1; }
+.modal-title { font-size:17px; font-weight:700; color:#17171B; margin-bottom:8px; }
+.modal-body { font-size:14px; color:rgba(60,60,67,0.7); line-height:1.7; margin-bottom:24px; }
+.modal-confirm { display:inline-flex; align-items:center; justify-content:center; padding:10px 40px; background:linear-gradient(135deg,#FA4A4A,#ff6b6b); color:#fff; border:none; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; transition:all 0.2s ease; box-shadow:0 2px 12px rgba(250,74,74,0.3); }
+.modal-confirm:hover { transform:translateY(-1px); box-shadow:0 4px 20px rgba(250,74,74,0.4); }
+.modal-confirm:active { transform:translateY(0); }
+/* Viewer 模式下的编辑按钮外观 */
+.viewer-mode .edit-btn { color:rgba(60,60,67,0.35); border-color:rgba(0,0,0,0.05); }
+.viewer-mode .edit-btn:hover { background:rgba(0,0,0,0.02); color:rgba(60,60,67,0.5); border-color:rgba(0,0,0,0.08); }
+.viewer-mode .row-edit-btn { color:rgba(60,60,67,0.35); border-color:rgba(0,0,0,0.06); }
+.viewer-mode .row-edit-btn:hover { background:rgba(0,0,0,0.04); color:rgba(60,60,67,0.5); border-color:rgba(0,0,0,0.1); box-shadow:none; }
+.viewer-mode .save-bar { display:none!important; }
+.viewer-mode .log-btn { display:none; }
+/* 导航栏内的迷你下载按钮 */
+.nav-download-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 14px; background:linear-gradient(135deg,#FA4A4A,#ff6b6b); color:#fff; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.25s cubic-bezier(0.4,0,0.2,1); box-shadow:0 2px 10px rgba(250,74,74,0.3); white-space:nowrap; flex-shrink:0; opacity:0; transform:translateX(8px) scale(0.95); pointer-events:none; margin-left:auto; }
+.nav-download-btn.visible { opacity:1; transform:translateX(0) scale(1); pointer-events:auto; }
+.nav-download-btn:hover { transform:translateY(-1px) scale(1.02); box-shadow:0 4px 16px rgba(250,74,74,0.4); filter:brightness(1.05); }
+.nav-download-btn:active { transform:translateY(0) scale(1); }
+.nav-download-btn svg { width:14px; height:14px; flex-shrink:0; }
+.nav-download-btn.downloading { pointer-events:none; opacity:0.6; }
+.nav-download-btn.download-success { background:linear-gradient(135deg,#059669,#34d399)!important; box-shadow:0 2px 10px rgba(5,150,105,0.3)!important; }
 @media (max-width:640px) {
   .container { padding:16px 12px; }
-  .section { padding:18px 16px; border-radius:12px; }
+  .section { padding:20px 18px 16px; border-radius:14px; }
   .version-header { padding:40px 16px 36px; }
   .version-header h1 { font-size:24px; }
   .nav { padding:8px 12px; }
   .nav a { font-size:12px; padding:4px 8px; }
   table { font-size:12px; }
   th, td { padding:8px 10px; }
+  .download-btn { padding:10px 20px; font-size:13px; }
+  .download-btn .btn-sub { display:none; }
+  .nav-download-btn span { display:none; }
+  .nav-download-btn { padding:6px 10px; }
 }
 </style>
 </head>
 <body>
+<!-- 权限提示弹窗 -->
+<div class="modal-overlay" id="permModal">
+  <div class="modal-box">
+    <div class="modal-icon">🔒</div>
+    <div class="modal-title">提示</div>
+    <div class="modal-body">哎呀，你暂无编辑权限，需要编辑修改请联系俊杰</div>
+    <button class="modal-confirm" onclick="closePermModal()">好的</button>
+  </div>
+</div>
 <!-- Toast 通知 -->
 <div class="toast" id="toast"></div>
 <!-- 颜色选择器 -->
@@ -258,7 +312,14 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
   <h1>🎮 大神 App UI 设计规范</h1>
   <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:16px;position:relative;">Design System for DaShen App · 可视化编辑 & 实时同步 Skill</p>
   <div class="meta">
-    <span>📅 2025.03.04</span><span>·</span><span>📁 dashen-ui-spec/</span><span>·</span><span>📐 字体 · 颜色 · 间距</span>
+    <span>📅 2025.03.04</span><span>·</span><span>📁 dashen-ui-spec/</span><span>·</span><span>📐 字体 · 颜色 · 间距</span><span>·</span><span>👨‍💻 设计开发：朱俊杰（Joon）</span>
+  </div>
+  <div class="download-bar">
+    <button class="download-btn" id="downloadZipBtn" onclick="downloadSkillZip()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      📦 下载 Skill 文件包
+      <span class="btn-sub">SKILL.md + references</span>
+    </button>
   </div>
 </header>
 
@@ -274,6 +335,10 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
     <a href="#buttons" data-nav>🔘 按钮</a>
     <a href="#css" data-nav>💻 CSS</a>
   </div>
+  <button class="nav-download-btn" id="navDownloadBtn" onclick="downloadSkillZip()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span>下载 Skill 包</span>
+  </button>
 </nav>
 
 <!-- 底部保存栏 -->
@@ -413,11 +478,11 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
   <h3>渐变色</h3>
   <table data-section="colors" data-group="gradients">
     <tr><th>场景</th><th>预览</th><th>渐变值</th></tr>
-    <tr><td data-field="scene">页面顶部渐变</td><td><span class="color-swatch" style="background:linear-gradient(180deg,#F5F6F9,#FFF);width:80px"></span></td><td data-field="value"><code>linear-gradient(180deg, #F5F6F9 0%, #FFFFFF 100%)</code></td></tr>
-    <tr><td data-field="scene">金刚区-金色</td><td><span class="color-swatch" style="background:linear-gradient(150deg,#AB7522,#E3C76B);width:80px"></span></td><td data-field="value"><code>linear-gradient(150deg, #AB7522 0%, #E3C76B 92%)</code></td></tr>
-    <tr><td data-field="scene">金刚区-橙色</td><td><span class="color-swatch" style="background:linear-gradient(150deg,#BE5B00,#FFA342);width:80px"></span></td><td data-field="value"><code>linear-gradient(150deg, #BE5B00 0%, #FFA342 92%)</code></td></tr>
-    <tr><td data-field="scene">金刚区-玫瑰</td><td><span class="color-swatch" style="background:linear-gradient(147deg,#7C3D2A,#D08068);width:80px"></span></td><td data-field="value"><code>linear-gradient(147deg, #7C3D2A 0%, #D08068 98%)</code></td></tr>
-    <tr><td data-field="scene">黄金主题</td><td><span class="color-swatch" style="background:linear-gradient(180deg,#D69F2C,#FFBC32);width:80px"></span></td><td data-field="value"><code>linear-gradient(180deg, #D69F2C 0%, #FFBC32 100%)</code></td></tr>
+    <tr><td data-field="scene">页面顶部渐变</td><td><span class="color-swatch" style="background:linear-gradient(180deg,#F5F6F9,#FFF)"></span></td><td data-field="value"><code>linear-gradient(180deg, #F5F6F9 0%, #FFFFFF 100%)</code></td></tr>
+    <tr><td data-field="scene">金刚区-金色</td><td><span class="color-swatch" style="background:linear-gradient(150deg,#AB7522,#E3C76B)"></span></td><td data-field="value"><code>linear-gradient(150deg, #AB7522 0%, #E3C76B 92%)</code></td></tr>
+    <tr><td data-field="scene">金刚区-橙色</td><td><span class="color-swatch" style="background:linear-gradient(150deg,#BE5B00,#FFA342)"></span></td><td data-field="value"><code>linear-gradient(150deg, #BE5B00 0%, #FFA342 92%)</code></td></tr>
+    <tr><td data-field="scene">金刚区-玫瑰</td><td><span class="color-swatch" style="background:linear-gradient(147deg,#7C3D2A,#D08068)"></span></td><td data-field="value"><code>linear-gradient(147deg, #7C3D2A 0%, #D08068 98%)</code></td></tr>
+    <tr><td data-field="scene">黄金主题</td><td><span class="color-swatch" style="background:linear-gradient(180deg,#D69F2C,#FFBC32)"></span></td><td data-field="value"><code>linear-gradient(180deg, #D69F2C 0%, #FFBC32 100%)</code></td></tr>
   </table>
 </div>
 <!-- ===== 间距规范 ===== -->
@@ -1425,10 +1490,316 @@ const NavTracker = {
   }
 };
 
-window.addEventListener('DOMContentLoaded', () => {
+// ===== 前端 ZIP 导出功能 =====
+function collectAllData() {
+  return {
+    typography: {
+      fontFamily: collectTableData('typography', 'fontFamily'),
+      t1: collectTableData('typography', 't1'),
+      t2: collectTableData('typography', 't2'),
+      t3: collectTableData('typography', 't3'),
+      misans: collectTableData('typography', 'misans')
+    },
+    colors: {
+      textColors: collectTableData('colors', 'textColors'),
+      brandColors: collectTableData('colors', 'brandColors'),
+      bgColors: collectTableData('colors', 'bgColors'),
+      dividerColors: collectTableData('colors', 'dividerColors'),
+      funcColors: collectTableData('colors', 'funcColors'),
+      gradients: collectTableData('colors', 'gradients')
+    },
+    spacing: {
+      pageSpacing: collectTableData('spacing', 'pageSpacing'),
+      componentSize: collectTableData('spacing', 'componentSize'),
+      elementSpacing: collectTableData('spacing', 'elementSpacing'),
+      borderRadius: collectTableData('spacing', 'borderRadius')
+    }
+  };
+}
+
+// 生成 references/typography.md
+function genTypographyMd(data) {
+  const typo = data.typography;
+  let md = '# 大神 App 字体规范（Typography Reference）\n\n';
+  md += '> 本文件由 ds-spec.html 自动生成，请勿手动编辑。\n\n';
+  // 字体族
+  md += '## 字体族\n\n| 字体名称 | 使用场景 |\n|---|---|\n';
+  (typo.fontFamily || []).forEach(r => { md += '| ' + r.name + ' | ' + r.usage + ' |\n'; });
+  // T1
+  md += '\n## T1 级（大字）\n\n| Token | 字体 | 字号 | 字重 | 行高 |\n|---|---|---|---|---|\n';
+  (typo.t1 || []).forEach(r => { md += '| `' + r.token + '` | ' + r.family + ' | ' + r.size + ' | ' + r.style + ' | ' + r.lineHeight + ' |\n'; });
+  // T2
+  md += '\n## T2 级（中字）\n\n| Token | 字体 | 字号 | 字重 | 行高 |\n|---|---|---|---|---|\n';
+  (typo.t2 || []).forEach(r => { md += '| `' + r.token + '` | ' + r.family + ' | ' + r.size + ' | ' + r.style + ' | ' + r.lineHeight + ' |\n'; });
+  // T3
+  md += '\n## T3 级（小字）\n\n| Token | 字体 | 字号 | 字重 | 行高 |\n|---|---|---|---|---|\n';
+  (typo.t3 || []).forEach(r => { md += '| `' + r.token + '` | ' + r.family + ' | ' + r.size + ' | ' + r.style + ' | ' + r.lineHeight + ' |\n'; });
+  // MiSans
+  md += '\n## MiSans 特殊场景\n\n| 用途 | 字体 | 字号 | 字重 | 行高 |\n|---|---|---|---|---|\n';
+  (typo.misans || []).forEach(r => { md += '| ' + r.usage + ' | ' + r.family + ' | ' + r.size + ' | ' + r.style + ' | ' + r.lineHeight + ' |\n'; });
+  return md;
+}
+
+// 生成 references/colors.md
+function genColorsMd(data) {
+  const c = data.colors;
+  let md = '# 大神 App 颜色规范（Colors Reference）\n\n';
+  md += '> 本文件由 ds-spec.html 自动生成，请勿手动编辑。\n\n';
+  // 文字色
+  md += '## 文字色系\n\n| Token | 色值 | 用途 |\n|---|---|---|\n';
+  (c.textColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  // 品牌色
+  md += '\n## 品牌色系\n\n| Token | 色值 | 用途 |\n|---|---|---|\n';
+  (c.brandColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  // 背景色
+  md += '\n## 背景色系\n\n| Token | 色值 | 用途 |\n|---|---|---|\n';
+  (c.bgColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  // 分割线
+  md += '\n## 分割线 & 蒙层\n\n| Token | 色值 | 用途 |\n|---|---|---|\n';
+  (c.dividerColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  // 功能色
+  md += '\n## 功能色\n\n| 色值 | 用途 |\n|---|---|\n';
+  (c.funcColors || []).forEach(r => { md += '| `' + r.value + '` | ' + r.usage + ' |\n'; });
+  // 渐变色
+  md += '\n## 渐变色\n\n| 场景 | 渐变值 |\n|---|---|\n';
+  (c.gradients || []).forEach(r => { md += '| ' + r.scene + ' | `' + r.value + '` |\n'; });
+  return md;
+}
+
+// 生成 references/spacing.md
+function genSpacingMd(data) {
+  const sp = data.spacing;
+  let md = '# 大神 App 间距规范（Spacing Reference）\n\n';
+  md += '> 本文件由 ds-spec.html 自动生成，请勿手动编辑。\n\n';
+  // 页面级间距
+  md += '## 页面级间距\n\n| 位置 | 值 | 说明 |\n|---|---|---|\n';
+  (sp.pageSpacing || []).forEach(r => { md += '| ' + r.position + ' | `' + r.value + '` | ' + r.desc + ' |\n'; });
+  // 组件尺寸
+  md += '\n## 组件尺寸\n\n| 组件 | 尺寸 | 备注 |\n|---|---|---|\n';
+  (sp.componentSize || []).forEach(r => { md += '| ' + r.component + ' | ' + r.size + ' | ' + r.note + ' |\n'; });
+  // 圆角
+  md += '\n## 圆角规范\n\n| 场景 | 圆角值 |\n|---|---|\n';
+  (sp.borderRadius || []).forEach(r => { md += '| ' + r.scene + ' | `' + r.value + '` |\n'; });
+  // 元素间距
+  md += '\n## 元素间距\n\n| 场景 | 间距 |\n|---|---|\n';
+  (sp.elementSpacing || []).forEach(r => { md += '| ' + r.scene + ' | `' + r.value + '` |\n'; });
+  return md;
+}
+
+// 生成 SKILL.md（主文件）
+function genSkillMd(data) {
+  let md = '# 大神 App UI 设计规范\n\n';
+  md += '> ⚠️ 本文件由 ds-spec.html 自动生成，请勿手动编辑。\n';
+  md += '> 📅 生成时间：' + new Date().toLocaleString('zh-CN') + '\n\n';
+
+  // 字体规范概要
+  md += '## 📝 字体规范\n\n';
+  md += '详细参数请查看 [references/typography.md](references/typography.md)\n\n';
+  md += '### 核心字体族\n\n';
+  const typo = data.typography;
+  (typo.fontFamily || []).forEach(r => { md += '- **' + r.name + '**：' + r.usage + '\n'; });
+  md += '\n### 字号体系\n\n';
+  md += '| 级别 | Token 数 | 字号范围 |\n|---|---|---|\n';
+  md += '| T1（大字）| ' + (typo.t1 || []).length + ' | 16–18px |\n';
+  md += '| T2（中字）| ' + (typo.t2 || []).length + ' | 13–15px |\n';
+  md += '| T3（小字）| ' + (typo.t3 || []).length + ' | 10–12px |\n';
+  md += '| MiSans | ' + (typo.misans || []).length + ' | 10–34px |\n';
+
+  // 颜色规范概要
+  md += '\n## 🎨 颜色规范\n\n';
+  md += '详细参数请查看 [references/colors.md](references/colors.md)\n\n';
+  const c = data.colors;
+  md += '### 品牌色\n\n';
+  (c.brandColors || []).forEach(r => { md += '- **' + r.token + '**：`' + r.value + '` — ' + r.usage + '\n'; });
+  md += '\n### 文字色\n\n';
+  (c.textColors || []).forEach(r => { md += '- **' + r.token + '**：`' + r.value + '`\n'; });
+  md += '\n### 背景色\n\n';
+  (c.bgColors || []).forEach(r => { md += '- **' + r.token + '**：`' + r.value + '`\n'; });
+
+  // 间距规范概要
+  md += '\n## 📐 间距规范\n\n';
+  md += '详细参数请查看 [references/spacing.md](references/spacing.md)\n\n';
+  const sp = data.spacing;
+  md += '### 页面级间距\n\n';
+  (sp.pageSpacing || []).forEach(r => { md += '- **' + r.position + '**：`' + r.value + '` — ' + r.desc + '\n'; });
+  md += '\n### 组件尺寸\n\n';
+  (sp.componentSize || []).forEach(r => { md += '- **' + r.component + '**：' + r.size + '（' + r.note + '）\n'; });
+  md += '\n### 圆角规范\n\n';
+  (sp.borderRadius || []).forEach(r => { md += '- **' + r.scene + '**：`' + r.value + '`\n'; });
+  md += '\n### 元素间距\n\n';
+  (sp.elementSpacing || []).forEach(r => { md += '- **' + r.scene + '**：`' + r.value + '`\n'; });
+
+  md += '\n---\n\n';
+  md += '## 📁 文件结构\n\n';
+  md += '```\n';
+  md += 'dashen-ui-spec/\n';
+  md += '├── SKILL.md           # 本文件 - 概览\n';
+  md += '├── references/\n';
+  md += '│   ├── typography.md  # 完整字体参数\n';
+  md += '│   ├── colors.md      # 完整颜色参数\n';
+  md += '│   └── spacing.md     # 完整间距参数\n';
+  md += '└── ds-spec.html       # 可视化编辑器\n';
+  md += '```\n';
+
+  return md;
+}
+
+// 下载 ZIP 文件
+async function downloadSkillZip() {
+  const headerBtn = document.getElementById('downloadZipBtn');
+  const navBtn = document.getElementById('navDownloadBtn');
+  const headerOrigHtml = headerBtn.innerHTML;
+  const navOrigHtml = navBtn.innerHTML;
+
+  // 两个按钮同步进入 loading 状态
+  headerBtn.classList.add('downloading');
+  navBtn.classList.add('downloading');
+  headerBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ⏳ 生成中...';
+  navBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span>生成中...</span>';
+
+  try {
+    const data = collectAllData();
+    const zip = new JSZip();
+    const folder = zip.folder('dashen-ui-spec');
+
+    // 主文件
+    folder.file('SKILL.md', genSkillMd(data));
+
+    // references 子目录
+    const refs = folder.folder('references');
+    refs.file('typography.md', genTypographyMd(data));
+    refs.file('colors.md', genColorsMd(data));
+    refs.file('spacing.md', genSpacingMd(data));
+
+    // 生成 blob 并下载
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'dashen-ui-spec-skill.zip';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    // 成功反馈 — 两个按钮同步
+    headerBtn.classList.remove('downloading');
+    navBtn.classList.remove('downloading');
+    headerBtn.classList.add('download-success');
+    navBtn.classList.add('download-success');
+    headerBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ✅ 下载成功！';
+    navBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> <span>已下载</span>';
+    showToast('📦 Skill 文件包已下载！解压后将文件夹导入 Skill 即可使用', 'success');
+
+    setTimeout(() => {
+      headerBtn.classList.remove('download-success');
+      navBtn.classList.remove('download-success');
+      headerBtn.innerHTML = headerOrigHtml;
+      navBtn.innerHTML = navOrigHtml;
+    }, 3000);
+  } catch (e) {
+    headerBtn.classList.remove('downloading');
+    navBtn.classList.remove('downloading');
+    headerBtn.innerHTML = headerOrigHtml;
+    navBtn.innerHTML = navOrigHtml;
+    showToast('❌ 下载失败: ' + e.message, 'error');
+    console.error('ZIP download error:', e);
+  }
+}
+
+// ===== 导航栏下载按钮滚动显隐 =====
+const DownloadBtnTracker = {
+  headerBtn: null,
+  navBtn: null,
+  ticking: false,
+
+  init() {
+    this.headerBtn = document.getElementById('downloadZipBtn');
+    this.navBtn = document.getElementById('navDownloadBtn');
+    if (!this.headerBtn || !this.navBtn) return;
+
+    window.addEventListener('scroll', () => {
+      if (!this.ticking) {
+        requestAnimationFrame(() => {
+          this.onScroll();
+          this.ticking = false;
+        });
+        this.ticking = true;
+      }
+    }, { passive: true });
+
+    // 初始检查
+    this.onScroll();
+  },
+
+  onScroll() {
+    // 当 header 按钮滚出视口时，显示导航栏迷你按钮
+    const rect = this.headerBtn.getBoundingClientRect();
+    const isHeaderBtnHidden = rect.bottom < 0;
+    this.navBtn.classList.toggle('visible', isHeaderBtnHidden);
+  }
+};
+
+// ===== 权限管理 =====
+let isOwner = false; // 默认为 Viewer
+
+function showPermModal() {
+  document.getElementById('permModal').classList.add('visible');
+}
+
+function closePermModal() {
+  document.getElementById('permModal').classList.remove('visible');
+}
+
+// 点击弹窗外部关闭
+document.getElementById('permModal').addEventListener('click', function(e) {
+  if (e.target === this) closePermModal();
+});
+
+async function detectPermission() {
+  try {
+    const resp = await fetch('http://localhost:3200/api/ping', {
+      method: 'GET',
+      signal: AbortSignal.timeout(1500) // 1.5s 超时
+    });
+    if (resp.ok) {
+      isOwner = true;
+    }
+  } catch (e) {
+    isOwner = false;
+  }
+
+  if (!isOwner) {
+    // Viewer 模式：给 body 加类
+    document.body.classList.add('viewer-mode');
+  }
+}
+
+// 拦截编辑操作：重写 toggleEdit 和 toggleRowEdit
+const _originalToggleEdit = toggleEdit;
+toggleEdit = function(section, btn) {
+  if (!isOwner) {
+    showPermModal();
+    return;
+  }
+  _originalToggleEdit(section, btn);
+};
+
+const _originalToggleRowEdit = toggleRowEdit;
+toggleRowEdit = function(tr, table) {
+  if (!isOwner) {
+    showPermModal();
+    return;
+  }
+  _originalToggleRowEdit(tr, table);
+};
+
+window.addEventListener('DOMContentLoaded', async () => {
+  await detectPermission();
   CP.init();
   initRowEditButtons();
   NavTracker.init();
+  DownloadBtnTracker.init();
 });
 </script>
 </body>

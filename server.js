@@ -330,10 +330,16 @@ async function handlePostChangelog(req, res) {
   }
 }
 
+/** 健康检查 — 前端通过此接口判断 Owner 身份 */
+function handlePing(_req, res) {
+  jsonOk(res, { ok: true, role: 'owner', ts: Date.now() });
+}
+
 // ─── 路由表 ──────────────────────────────────────────────────
 const routes = {
   'GET /':              serveEditorPage,
   'GET /ds-spec.html':  serveEditorPage,
+  'GET /api/ping':      handlePing,
   'GET /api/read':      handleReadRefs,
   'POST /api/save':     handleSave,
   'GET /api/changelog':  handleGetChangelog,
