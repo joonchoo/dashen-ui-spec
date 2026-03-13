@@ -119,8 +119,10 @@ code { background:rgba(250,74,74,0.04); padding:3px 8px; border-radius:0; font-s
 .section:hover { box-shadow:none; border-color:var(--ds-border-light); }
 .section:last-child { border-bottom:none; }
 .tip { background:var(--ds-bg-muted); border-left:2px solid var(--ds-brand); padding:14px 18px; border-radius:0; margin:16px 0; font-size:12px; color:var(--ds-text-hint); line-height:1.7; }
-.version-header { background:var(--ds-bg-page); color:var(--ds-text-primary); padding:64px 0 56px; text-align:center; position:relative; overflow:visible; border-bottom:1px solid var(--ds-border-subtle); margin-bottom:40px; }
+.version-header { background:var(--ds-bg-page); color:var(--ds-text-primary); padding:0; text-align:center; position:relative; overflow:hidden; border-bottom:1px solid var(--ds-border-subtle); margin-bottom:40px; min-height:420px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
 .version-header::before { display:none; }
+#ascii-canvas { position:absolute; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+.version-header-content { position:relative; z-index:1; padding:64px 24px 56px; }
 .version-header h1 { color:#000000; margin:0 0 32px; font-size:3.08rem; font-weight:900; letter-spacing:0.04em; position:relative; font-family:'MiSans',var(--ds-font-sans); text-transform:none; line-height:1.15; }
 .version-header .version-badge { display:inline-block; background:transparent; backdrop-filter:none; color:var(--ds-brand); padding:0; border-radius:0; font-size:0.6rem; font-weight:600; margin-bottom:20px; letter-spacing:0.2em; text-transform:uppercase; box-shadow:none; border:none; position:relative; }
 .version-header .meta { color:var(--ds-text-hint); font-size:0.6rem; position:relative; letter-spacing:0.15em; text-transform:uppercase; font-weight:500; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:24px; }
@@ -398,18 +400,21 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
   </div>
 </div>
 <!-- 版本头部 -->
-<header class="version-header">
-  <h1>大神APP UI设计规范</h1>
-  <p style="color:var(--ds-text-hint);font-size:0.65rem;margin-bottom:0;position:relative;letter-spacing:0.15em;text-transform:uppercase;font-weight:500;">Design System for DaShen App · 可视化编辑 & 实时同步</p>
-  <div class="meta">
-    <span>📅 2026.3.9</span><span>·</span><span>📁 dashen-ui-spec/</span><span>·</span><span>📐 字体 · 颜色 · 间距</span><span>·</span><span>👨‍💻 设计开发：大神设计团队</span>
-  </div>
-  <div class="download-bar">
-    <button class="download-btn" id="downloadZipBtn" onclick="downloadSkillZip()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      📦 下载 Skill 文件包
-      <span class="btn-sub">SKILL.md + references</span>
-    </button>
+<header class="version-header" id="versionHeader">
+  <canvas id="ascii-canvas"></canvas>
+  <div class="version-header-content">
+    <h1>大神APP UI设计规范</h1>
+    <p style="color:var(--ds-text-hint);font-size:0.65rem;margin-bottom:0;position:relative;letter-spacing:0.15em;text-transform:uppercase;font-weight:500;">Design System for DaShen App · 可视化编辑 & 实时同步</p>
+    <div class="meta">
+      <span>📅 2026.3.9</span><span>·</span><span>📁 dashen-ui-spec/</span><span>·</span><span>📐 字体 · 颜色 · 间距</span><span>·</span><span>👨‍💻 设计开发：大神设计团队</span>
+    </div>
+    <div class="download-bar">
+      <button class="download-btn" id="downloadZipBtn" onclick="downloadSkillZip()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        📦 下载 Skill 文件包
+        <span class="btn-sub">SKILL.md + references</span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -1888,6 +1893,100 @@ window.addEventListener('DOMContentLoaded', async () => {
   initRowEditButtons();
   NavTracker.init();
   DownloadBtnTracker.init();
+
+  // ===== ASCII 山脉动效 =====
+  (function() {
+    const canvas = document.getElementById('ascii-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const header = document.getElementById('versionHeader');
+    const mainContent = document.getElementById('mainContent');
+
+    const charSize = 11;
+    const densityChars = " .'`^,:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+    let width, height, time = 0;
+    let mouseX = 0, mouseY = 0;
+
+    function resize() {
+      width = header.clientWidth;
+      height = header.clientHeight;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+    }
+
+    function simpleNoise(x, y, t) {
+      return Math.sin(x * 0.05 + t) * Math.cos(y * 0.05 + t)
+           + Math.sin(x * 0.01 - t) * Math.cos(y * 0.12) * 0.5;
+    }
+
+    function render() {
+      const colsCount = Math.ceil(width / charSize);
+      const rowsCount = Math.ceil(height / charSize);
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = charSize + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let y = 0; y < rowsCount; y++) {
+        if (y < rowsCount * 0.35) continue;
+        for (let x = 0; x < colsCount; x++) {
+          const posX = x * charSize;
+          const posY = y * charSize;
+          const dx = posX - mouseX;
+          const dy = posY - mouseY;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const normalizedY = (rowsCount - y) / rowsCount;
+          const noiseVal = simpleNoise(x, y, time * 0.5);
+          const mountainHeight = 0.3 + Math.sin(x * 0.05 + time * 0.1) * 0.1 + Math.cos(x * 0.2) * 0.05;
+
+          let ch = '';
+          let alpha = 0;
+
+          if (normalizedY < mountainHeight + noiseVal * 0.1) {
+            const idx = Math.floor(Math.abs(noiseVal) * densityChars.length);
+            ch = densityChars[idx % densityChars.length];
+            alpha = 1 - normalizedY * 2;
+          }
+
+          if (dist < 140) {
+            const lens = 1 - dist / 140;
+            ch = Math.random() > 0.5 ? '0' : '1';
+            ctx.fillStyle = 'rgba(0,0,0,' + (lens * 0.6) + ')';
+            const shiftX = (dx / dist) * 8 * lens;
+            const shiftY = (dy / dist) * 8 * lens;
+            ctx.fillText(ch, posX + charSize / 2 - shiftX, posY + charSize / 2 - shiftY);
+          } else if (ch) {
+            ctx.fillStyle = 'rgba(160,160,160,' + Math.max(0, alpha * 0.5) + ')';
+            ctx.fillText(ch, posX + charSize / 2, posY + charSize / 2);
+          }
+        }
+      }
+      time += 0.008;
+      requestAnimationFrame(render);
+    }
+
+    // 监听主内容区的鼠标位置
+    if (mainContent) {
+      mainContent.addEventListener('mousemove', function(e) {
+        const rect = canvas.getBoundingClientRect();
+        mouseX = e.clientX - rect.left;
+        mouseY = e.clientY - rect.top;
+      });
+    }
+    document.addEventListener('mousemove', function(e) {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+    });
+
+    window.addEventListener('resize', resize);
+    resize();
+    render();
+  })();
 });
 </script>
 </body>
