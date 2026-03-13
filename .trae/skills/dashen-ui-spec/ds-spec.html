@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大神 App UI 设计规范 v1.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+/* ─── Design Tokens (CSS Custom Properties) ─── */
+:root {
+  /* 品牌 & 主题色 */
+  --ds-brand:        #FA4A4A;
+  --ds-brand-light:  #ff6b6b;
+  --ds-brand-bg:     rgba(250,74,74,0.06);
+  --ds-brand-bg-alt: rgba(250,74,74,0.08);
+  --ds-brand-shadow: rgba(250,74,74,0.3);
+
+  /* 文字色 */
+  --ds-text-primary:   #17171B;
+  --ds-text-body:      #2d2d35;
+  --ds-text-secondary: rgba(60,60,67,0.6);
+  --ds-text-tertiary:  rgba(60,60,67,0.5);
+  --ds-text-hint:      rgba(60,60,67,0.35);
+  --ds-text-weak:      rgba(60,60,67,0.4);
+
+  /* 背景 & 表面色 */
+  --ds-bg-page:    #F5F6FA;
+  --ds-bg-surface: #FFFFFF;
+  --ds-bg-hover:   #FAFBFF;
+  --ds-bg-muted:   #F8F9FC;
+  --ds-bg-code:    #F0F1F5;
+  --ds-bg-input:   #F8F9FC;
+
+  /* 边框 & 分割线 */
+  --ds-border-light:  rgba(0,0,0,0.04);
+  --ds-border-normal: rgba(0,0,0,0.06);
+  --ds-border-medium: rgba(0,0,0,0.08);
+
+  /* 阴影 */
+  --ds-shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03);
+  --ds-shadow-sm:   0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+
+  /* 字体族 */
+  --ds-font-sans:  "Inter","PingFang SC",-apple-system,sans-serif;
+  --ds-font-mono:  "SF Mono","Fira Code",monospace;
+
+  /* 圆角 */
+  --ds-radius-sm:  5px;
+  --ds-radius-md:  8px;
+  --ds-radius-lg:  12px;
+  --ds-radius-xl:  16px;
+
+  /* 过渡 */
+  --ds-ease-smooth: cubic-bezier(0.4,0,0.2,1);
+  --ds-duration:    0.25s;
+}
+
+/* ─── Reset & Base ─── */
+@keyframes fadeInUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; } }
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:80px; }
+body { font-family:var(--ds-font-sans); background:var(--ds-bg-page); color:var(--ds-text-primary); line-height:1.6; -webkit-font-smoothing:antialiased; }
+.container { max-width:960px; margin:0 auto; padding:32px 24px; }
+h2 { font-size:20px; font-weight:700; margin:0; padding:0; color:var(--ds-text-primary); border-bottom:none; display:flex; align-items:center; gap:10px; letter-spacing:-0.02em; }
+h3 { font-size:12px; font-weight:600; margin:28px 0 10px; color:var(--ds-text-hint); text-transform:uppercase; letter-spacing:0.1em; position:relative; padding-left:10px; }
+h3::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:14px; border-radius:2px; background:var(--ds-brand); opacity:0.5; }
+table { width:100%; border-collapse:separate; border-spacing:0; margin:6px 0 12px; background:var(--ds-bg-surface); border-radius:var(--ds-radius-lg); overflow:hidden; border:1px solid var(--ds-border-light); }
+th { background:var(--ds-bg-muted); color:var(--ds-text-hint); padding:10px 20px; text-align:left; font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; border-bottom:1px solid var(--ds-border-normal); vertical-align:middle; white-space:nowrap; }
+td { padding:16px 20px; font-size:13.5px; border-bottom:1px solid var(--ds-border-light); color:var(--ds-text-body); transition:background var(--ds-duration) ease; vertical-align:middle; line-height:1.5; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(250,74,74,0.015); }
+code { background:rgba(250,74,74,0.05); padding:3px 8px; border-radius:6px; font-size:12px; font-family:var(--ds-font-mono); color:var(--ds-brand); font-weight:500; vertical-align:middle; border:1px solid rgba(250,74,74,0.08); letter-spacing:0.02em; }
+.nav { position:sticky; top:0; background:rgba(255,255,255,0.88); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%); border-bottom:1px solid rgba(0,0,0,0.06); padding:0 24px; z-index:100; display:flex; align-items:center; height:48px; }
+.nav .nav-label { font-size:11px; color:rgba(60,60,67,0.35); margin-right:10px; font-weight:500; letter-spacing:0.04em; flex-shrink:0; }
+.nav-links { display:flex; align-items:center; gap:2px; position:relative; height:100%; }
+.nav a { color:rgba(60,60,67,0.55); text-decoration:none; font-size:13px; font-weight:500; padding:6px 14px; border-radius:8px; transition:color 0.25s ease, background 0.25s ease; cursor:pointer; position:relative; z-index:1; white-space:nowrap; user-select:none; }
+.nav a:hover { color:#FA4A4A; }
+.nav a.active { color:#FA4A4A; font-weight:600; }
+.nav-slider { position:absolute; bottom:0; height:3px; background:linear-gradient(90deg,#FA4A4A,#ff6b6b); border-radius:3px 3px 0 0; transition:left 0.3s cubic-bezier(0.4,0,0.2,1), width 0.3s cubic-bezier(0.4,0,0.2,1); z-index:0; pointer-events:none; }
+.nav-pill { position:absolute; top:50%; transform:translateY(-50%); height:32px; background:rgba(250,74,74,0.08); border-radius:8px; transition:left 0.3s cubic-bezier(0.4,0,0.2,1), width 0.3s cubic-bezier(0.4,0,0.2,1); z-index:0; pointer-events:none; }
+.color-swatch { display:inline-block; width:34px; height:34px; border-radius:50%; vertical-align:middle; border:1.5px solid rgba(0,0,0,0.06); box-shadow:0 1px 4px rgba(0,0,0,0.06),0 0 0 3px rgba(0,0,0,0.02); transition:transform 0.25s cubic-bezier(0.4,0,0.2,1),box-shadow 0.25s ease; cursor:default; }
+.color-swatch:hover { transform:scale(1.18); box-shadow:0 3px 12px rgba(0,0,0,0.1),0 0 0 3px rgba(0,0,0,0.03); }
+.section { margin-bottom:20px; background:#fff; border-radius:18px; padding:28px 28px 20px; box-shadow:0 1px 2px rgba(0,0,0,0.03),0 2px 12px rgba(0,0,0,0.02); animation:fadeInUp 0.5s ease both; border:1px solid rgba(0,0,0,0.05); transition:box-shadow 0.3s ease,border-color 0.3s ease; }
+.section:hover { box-shadow:0 2px 4px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.04); border-color:rgba(0,0,0,0.07); }
+.tip { background:var(--ds-bg-muted); border-left:3px solid var(--ds-brand); padding:14px 18px; border-radius:0 12px 12px 0; margin:16px 0; font-size:13px; color:var(--ds-text-weak); line-height:1.7; }
+.version-header { background:linear-gradient(135deg,#0F0F13 0%,#1a1a24 50%,#24242e 100%); color:#fff; padding:56px 24px 48px; text-align:center; position:relative; overflow:hidden; }
+.version-header::before { content:''; position:absolute; top:0; left:0; right:0; bottom:0; background:radial-gradient(circle at 30% 20%,rgba(250,74,74,0.12)0%,transparent 60%),radial-gradient(circle at 70% 80%,rgba(99,102,241,0.08)0%,transparent 50%); pointer-events:none; }
+.version-header h1 { color:#fff; margin:0 0 10px; font-size:30px; font-weight:700; letter-spacing:-0.03em; position:relative; }
+.version-header .version-badge { display:inline-block; background:rgba(255,255,255,0.12); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); color:rgba(255,255,255,0.7); padding:5px 16px; border-radius:20px; font-size:11px; font-weight:600; margin-bottom:16px; letter-spacing:0.06em; text-transform:uppercase; box-shadow:none; border:1px solid rgba(255,255,255,0.15); position:relative; }
+.version-header .meta { color:rgba(255,255,255,0.35); font-size:12px; position:relative; }
+.version-header .meta span { margin:0 6px; }
+.changelog { background:#FAFBFF; border-radius:12px; padding:20px; margin:16px 0 0; border:1px solid rgba(0,0,0,0.04); }
+.changelog h3 { margin-top:0; color:#17171B; text-transform:none; letter-spacing:-0.01em; font-size:14px; }
+.changelog ul { padding-left:20px; font-size:13px; color:rgba(60,60,67,0.7); line-height:2.2; }
+.changelog .tag { display:inline-block; font-size:10px; padding:2px 8px; border-radius:5px; margin-right:6px; font-weight:600; }
+.changelog .tag-new { background:#ECFDF5; color:#059669; }
+.changelog .tag-todo { background:#FFF7ED; color:#EA580C; }
+button { font-family:inherit; }
+/* ===== 编辑功能样式 ===== */
+.section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+.edit-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 16px; border:1px solid rgba(0,0,0,0.06); border-radius:20px; background:var(--ds-bg-muted); color:var(--ds-text-weak); font-size:12px; font-weight:500; cursor:pointer; transition:all 0.25s cubic-bezier(0.4,0,0.2,1); }
+.edit-btn:hover { background:rgba(250,74,74,0.06); color:var(--ds-brand); border-color:rgba(250,74,74,0.15); }
+.edit-btn.active { background:var(--ds-brand); color:#fff; border-color:var(--ds-brand); }
+.edit-btn svg { width:14px; height:14px; }
+/* 行内悬浮编辑按钮 */
+table[data-section] tr { position:relative; }
+.row-edit-btn { position:absolute; right:8px; top:50%; transform:translateY(-50%) scale(0.9); display:inline-flex; align-items:center; gap:3px; padding:4px 10px; border:1px solid rgba(250,74,74,0.2); border-radius:6px; background:rgba(255,255,255,0.95); backdrop-filter:blur(8px); color:#FA4A4A; font-size:11px; font-weight:500; cursor:pointer; opacity:0; pointer-events:none; transition:all 0.2s ease; z-index:10; box-shadow:0 2px 8px rgba(0,0,0,0.08); white-space:nowrap; }
+.row-edit-btn svg { width:12px; height:12px; }
+.row-edit-btn:hover { background:#FA4A4A; color:#fff; border-color:#FA4A4A; box-shadow:0 2px 12px rgba(250,74,74,0.3); transform:translateY(-50%) scale(1); }
+table[data-section] tr:hover .row-edit-btn { opacity:1; pointer-events:auto; transform:translateY(-50%) scale(1); }
+table[data-section] tr:first-child .row-edit-btn { display:none; }
+tr.row-editing td[data-field] { background:#FFFBEB!important; outline:2px solid #FBBF24; outline-offset:-1px; border-radius:4px; cursor:text; }
+tr.row-editing td[data-field]:focus { outline-color:#FA4A4A; background:#FFF5F5!important; }
+td[contenteditable="true"] { background:#FFFBEB!important; outline:2px solid #FBBF24; outline-offset:-1px; border-radius:4px; cursor:text; min-width:60px; }
+td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!important; }
+.save-bar { position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,0.95); backdrop-filter:blur(20px); border-top:1px solid rgba(0,0,0,0.08); padding:12px 24px; display:flex; align-items:center; justify-content:center; gap:12px; z-index:200; transform:translateY(100%); transition:transform 0.3s ease; box-shadow:0 -4px 20px rgba(0,0,0,0.08); }
+.save-bar.visible { transform:translateY(0); }
+.save-bar .save-btn { padding:10px 32px; background:linear-gradient(135deg,#FA4A4A,#ff6b6b); color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s ease; box-shadow:0 2px 12px rgba(250,74,74,0.3); }
+.save-bar .save-btn:hover { transform:translateY(-1px); box-shadow:0 4px 20px rgba(250,74,74,0.4); }
+.save-bar .save-btn:active { transform:translateY(0); }
+.save-bar .cancel-btn { padding:10px 24px; background:#F0F1F5; color:#555; border:none; border-radius:10px; font-size:14px; font-weight:500; cursor:pointer; transition:all 0.2s ease; }
+.save-bar .cancel-btn:hover { background:#E5E6EA; }
+.save-bar .status { font-size:13px; color:rgba(60,60,67,0.6); }
+.toast { position:fixed; top:50%; left:50%; transform:translate(-50%, -50%) scale(0.9); background:#17171B; color:#fff; padding:12px 24px; border-radius:12px; font-size:14px; font-weight:500; z-index:300; opacity:0; transition:all 0.3s ease; pointer-events:none; box-shadow:0 8px 30px rgba(0,0,0,0.2); }
+.toast.show { opacity:1; transform:translate(-50%, -50%) scale(1); }
+.toast.success { background:#059669; }
+.toast.error { background:#DC2626; }
+.change-count { display:inline-flex; align-items:center; justify-content:center; background:#FA4A4A; color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; border-radius:10px; padding:0 6px; margin-left:6px; }
+/* ===== 更新日志样式 ===== */
+.changelog-section { margin-bottom:20px; background:#fff; border-radius:18px; padding:28px 28px 20px; box-shadow:0 1px 2px rgba(0,0,0,0.03),0 2px 12px rgba(0,0,0,0.02); border:1px solid rgba(0,0,0,0.05); transition:box-shadow 0.3s ease,border-color 0.3s ease; }
+.changelog-section:hover { box-shadow:0 2px 4px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.04); border-color:rgba(0,0,0,0.07); }
+.log-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 16px; border:1px solid rgba(0,0,0,0.06); border-radius:20px; background:var(--ds-bg-muted); color:var(--ds-text-weak); font-size:12px; font-weight:500; cursor:pointer; transition:all 0.25s cubic-bezier(0.4,0,0.2,1); }
+.log-btn:hover { background:rgba(250,74,74,0.06); color:var(--ds-brand); border-color:rgba(250,74,74,0.15); }
+.log-btn svg { width:14px; height:14px; }
+.log-btn.has-pending { background:#FA4A4A; color:#fff; border-color:#FA4A4A; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100% { box-shadow:0 0 0 0 rgba(250,74,74,0.3); } 50% { box-shadow:0 0 0 6px rgba(250,74,74,0); } }
+.log-timeline { margin-top:16px; }
+.log-entry { position:relative; padding:14px 16px 14px 28px; margin-bottom:12px; background:#FAFBFF; border-radius:10px; border:1px solid rgba(0,0,0,0.04); transition:all 0.2s ease; }
+.log-entry:hover { border-color:rgba(250,74,74,0.15); }
+.log-entry::before { content:''; position:absolute; left:12px; top:20px; width:6px; height:6px; border-radius:50%; background:#FA4A4A; }
+.log-entry .log-time { font-size:11px; color:rgba(60,60,67,0.4); font-weight:500; margin-bottom:6px; font-family:"SF Mono","Fira Code",monospace; }
+.log-entry .log-changes { font-size:13px; color:#2d2d35; line-height:1.8; }
+.log-entry .log-changes .log-item { display:flex; align-items:flex-start; gap:6px; margin-bottom:2px; }
+.log-entry .log-changes .log-field { display:inline-block; background:#F0F1F5; color:#FA4A4A; font-size:11px; padding:1px 6px; border-radius:4px; font-weight:600; font-family:"SF Mono","Fira Code",monospace; white-space:nowrap; }
+.log-entry .log-changes .log-arrow { color:rgba(60,60,67,0.3); font-size:12px; flex-shrink:0; margin-top:1px; }
+.log-entry .log-changes .log-old { color:#999; text-decoration:line-through; font-size:12px; }
+.log-entry .log-changes .log-new { color:#059669; font-weight:500; font-size:12px; }
+.log-empty { text-align:center; padding:32px 0; color:rgba(60,60,67,0.35); font-size:13px; }
+.log-empty svg { width:32px; height:32px; stroke:rgba(60,60,67,0.15); margin-bottom:8px; display:block; margin-left:auto; margin-right:auto; }
+.pending-badge { display:inline-flex; align-items:center; justify-content:center; background:#FFF7ED; color:#EA580C; font-size:10px; font-weight:600; padding:2px 8px; border-radius:4px; margin-left:8px; }
+.log-entry.log-hidden { display:none; }
+.log-show-more { display:flex; align-items:center; justify-content:center; gap:6px; padding:10px 0; margin-top:4px; color:#FA4A4A; font-size:13px; font-weight:500; cursor:pointer; border:none; background:none; width:100%; transition:all 0.2s ease; border-radius:8px; }
+.log-show-more:hover { background:rgba(250,74,74,0.06); }
+.log-show-more svg { width:14px; height:14px; transition:transform 0.3s ease; }
+.log-show-more.expanded svg { transform:rotate(180deg); }
+.log-total-count { font-size:11px; color:rgba(60,60,67,0.4); font-weight:400; margin-left:4px; }
+/* ===== 颜色选择器样式 ===== */
+.cp-overlay { position:fixed; top:0; left:0; right:0; bottom:0; z-index:400; background:rgba(0,0,0,0.25); opacity:0; transition:opacity 0.2s ease; pointer-events:none; }
+.cp-overlay.visible { opacity:1; pointer-events:auto; }
+.cp-panel { position:fixed; z-index:401; width:280px; background:#fff; border-radius:14px; box-shadow:0 12px 48px rgba(0,0,0,0.18),0 2px 8px rgba(0,0,0,0.08); padding:16px; opacity:0; transform:scale(0.92) translateY(8px); transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1); pointer-events:none; }
+.cp-panel.visible { opacity:1; transform:scale(1) translateY(0); pointer-events:auto; }
+.cp-sv-wrap { position:relative; width:100%; height:180px; border-radius:10px; overflow:hidden; cursor:crosshair; margin-bottom:12px; }
+.cp-sv-canvas { width:100%; height:100%; display:block; }
+.cp-sv-cursor { position:absolute; width:18px; height:18px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.3),inset 0 0 0 1px rgba(0,0,0,0.1); transform:translate(-50%,-50%); pointer-events:none; }
+.cp-slider-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.cp-eyedropper { width:28px; height:28px; border-radius:6px; border:1px solid rgba(0,0,0,0.08); background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:all 0.15s ease; }
+.cp-eyedropper:hover { background:#f5f5f5; border-color:rgba(0,0,0,0.15); }
+.cp-eyedropper svg { width:16px; height:16px; }
+.cp-sliders { flex:1; display:flex; flex-direction:column; gap:8px; }
+.cp-hue-wrap, .cp-alpha-wrap { position:relative; width:100%; height:14px; border-radius:7px; cursor:pointer; }
+.cp-hue-bar { width:100%; height:100%; border-radius:7px; background:linear-gradient(to right,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000); }
+.cp-alpha-bar { width:100%; height:100%; border-radius:7px; position:relative; overflow:hidden; }
+.cp-alpha-bg { position:absolute; inset:0; border-radius:7px; background-image:linear-gradient(45deg,#e0e0e0 25%,transparent 25%),linear-gradient(-45deg,#e0e0e0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e0e0e0 75%),linear-gradient(-45deg,transparent 75%,#e0e0e0 75%); background-size:10px 10px; background-position:0 0,0 5px,5px -5px,-5px 0; }
+.cp-alpha-gradient { position:absolute; inset:0; border-radius:7px; }
+.cp-slider-thumb { position:absolute; top:50%; width:18px; height:18px; border-radius:50%; border:2.5px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.25); transform:translate(-50%,-50%); pointer-events:none; }
+.cp-inputs { display:flex; gap:6px; align-items:flex-end; margin-top:4px; }
+.cp-hex-group { flex:1.5; }
+.cp-channel-group { flex:1; text-align:center; }
+.cp-input-label { font-size:10px; color:rgba(60,60,67,0.4); font-weight:500; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px; display:block; text-align:center; }
+.cp-hex-input { width:100%; height:30px; border:1px solid rgba(0,0,0,0.1); border-radius:6px; padding:0 8px; font-size:12px; font-family:"SF Mono","Fira Code",monospace; font-weight:500; color:#17171B; text-align:center; outline:none; transition:border-color 0.15s ease; background:#F8F9FC; }
+.cp-hex-input:focus { border-color:#FA4A4A; background:#fff; }
+.cp-channel-input { width:100%; height:30px; border:1px solid rgba(0,0,0,0.1); border-radius:6px; padding:0; font-size:12px; font-family:"SF Mono","Fira Code",monospace; font-weight:500; color:#17171B; text-align:center; outline:none; transition:border-color 0.15s ease; background:#F8F9FC; }
+.cp-channel-input:focus { border-color:#FA4A4A; background:#fff; }
+.cp-mode-row { display:flex; align-items:center; justify-content:flex-end; margin-top:2px; margin-bottom:2px; }
+.cp-mode-toggle { display:flex; align-items:center; gap:4px; padding:2px 8px; border:1px solid rgba(0,0,0,0.08); border-radius:5px; background:#F8F9FC; font-size:11px; font-weight:600; color:#555; cursor:pointer; transition:all 0.15s ease; }
+.cp-mode-toggle:hover { background:#F0F1F5; }
+.cp-mode-toggle svg { width:10px; height:10px; }
+.cp-preview-swatch { width:28px; height:28px; border-radius:6px; border:1px solid rgba(0,0,0,0.08); overflow:hidden; position:relative; flex-shrink:0; }
+.cp-preview-swatch .cp-checkerboard { position:absolute; inset:0; background-image:linear-gradient(45deg,#e0e0e0 25%,transparent 25%),linear-gradient(-45deg,#e0e0e0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e0e0e0 75%),linear-gradient(-45deg,transparent 75%,#e0e0e0 75%); background-size:8px 8px; background-position:0 0,0 4px,4px -4px,-4px 0; }
+.cp-preview-swatch .cp-preview-fill { position:absolute; inset:0; }
+/* ===== 下载按钮样式 ===== */
+.download-bar { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:20px; position:relative; }
+@keyframes breathe {
+  0% { transform: scale(1); box-shadow: 0 4px 16px rgba(250, 74, 74, 0.35); }
+  50% { transform: scale(1.02); box-shadow: 0 10px 24px rgba(250, 74, 74, 0.45); }
+  100% { transform: scale(1); box-shadow: 0 4px 16px rgba(250, 74, 74, 0.35); }
+}
+.download-btn { display:inline-flex; align-items:center; gap:8px; padding:12px 28px; background:linear-gradient(135deg,#FA4A4A,#ff6b6b); color:#fff; border:none; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.25s cubic-bezier(0.4,0,0.2,1); letter-spacing:0.02em; position:relative; overflow:hidden; box-shadow:0 4px 16px rgba(250,74,74,0.35); animation: breathe 3s ease-in-out infinite; }
+.download-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent); pointer-events:none; }
+.download-btn:hover { animation: none; transform:translateY(-2px); box-shadow:0 8px 28px rgba(250,74,74,0.45); filter:brightness(1.05); }
+.download-btn:active { transform:translateY(0); box-shadow:0 2px 8px rgba(250,74,74,0.3); }
+.download-btn svg { width:18px; height:18px; flex-shrink:0; }
+.download-btn .btn-sub { font-size:11px; font-weight:400; color:rgba(255,255,255,0.7); margin-left:2px; }
+.download-btn.downloading { pointer-events:none; opacity:0.7; }
+@keyframes downloadPulse { 0%,100% { box-shadow:0 0 0 0 rgba(250,74,74,0.4); } 50% { box-shadow:0 0 0 8px rgba(250,74,74,0); } }
+.download-btn.download-success { background:linear-gradient(135deg,#059669,#34d399)!important; box-shadow:0 4px 16px rgba(5,150,105,0.35)!important; animation:downloadPulse 0.6s ease; }
+/* ===== 权限弹窗样式 ===== */
+.modal-overlay { position:fixed; inset:0; z-index:500; background:rgba(0,0,0,0.35); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.25s ease; }
+.modal-overlay.visible { opacity:1; pointer-events:auto; }
+.modal-box { background:#fff; border-radius:16px; padding:32px 28px 24px; max-width:340px; width:90%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.15),0 4px 16px rgba(0,0,0,0.08); transform:scale(0.9) translateY(12px); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+.modal-overlay.visible .modal-box { transform:scale(1) translateY(0); }
+.modal-icon { font-size:40px; margin-bottom:12px; line-height:1; }
+.modal-title { font-size:17px; font-weight:700; color:#17171B; margin-bottom:8px; }
+.modal-body { font-size:14px; color:rgba(60,60,67,0.7); line-height:1.7; margin-bottom:24px; }
+.modal-confirm { display:inline-flex; align-items:center; justify-content:center; padding:10px 40px; background:linear-gradient(135deg,#FA4A4A,#ff6b6b); color:#fff; border:none; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; transition:all 0.2s ease; box-shadow:0 2px 12px rgba(250,74,74,0.3); }
+.modal-confirm:hover { transform:translateY(-1px); box-shadow:0 4px 20px rgba(250,74,74,0.4); }
+.modal-confirm:active { transform:translateY(0); }
+/* Viewer 模式下的编辑按钮外观 */
+.viewer-mode .edit-btn { color:rgba(60,60,67,0.35); border-color:rgba(0,0,0,0.05); }
+.viewer-mode .edit-btn:hover { background:rgba(0,0,0,0.02); color:rgba(60,60,67,0.5); border-color:rgba(0,0,0,0.08); }
+.viewer-mode .row-edit-btn { color:rgba(60,60,67,0.35); border-color:rgba(0,0,0,0.06); }
+.viewer-mode .row-edit-btn:hover { background:rgba(0,0,0,0.04); color:rgba(60,60,67,0.5); border-color:rgba(0,0,0,0.1); box-shadow:none; }
+.viewer-mode .save-bar { display:none!important; }
+.viewer-mode .log-btn { display:none; }
+/* 导航栏内的迷你下载按钮 */
+.nav-download-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 14px; background:linear-gradient(135deg,#FA4A4A,#ff6b6b); color:#fff; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.25s cubic-bezier(0.4,0,0.2,1); box-shadow:0 2px 10px rgba(250,74,74,0.3); white-space:nowrap; flex-shrink:0; opacity:0; transform:translateX(8px) scale(0.95); pointer-events:none; margin-left:auto; }
+.nav-download-btn.visible { opacity:1; transform:translateX(0) scale(1); pointer-events:auto; }
+.nav-download-btn:hover { transform:translateY(-1px) scale(1.02); box-shadow:0 4px 16px rgba(250,74,74,0.4); filter:brightness(1.05); }
+.nav-download-btn:active { transform:translateY(0) scale(1); }
+.nav-download-btn svg { width:14px; height:14px; flex-shrink:0; }
+.nav-download-btn.downloading { pointer-events:none; opacity:0.6; }
+.nav-download-btn.download-success { background:linear-gradient(135deg,#059669,#34d399)!important; box-shadow:0 2px 10px rgba(5,150,105,0.3)!important; }
+/* ===== 移动端自适应 ===== */
+@media (max-width:768px) {
+  .container { padding:16px 10px; }
+  .section { padding:20px 16px 16px; border-radius:14px; }
+  .version-header { padding:40px 16px 36px; }
+  .version-header h1 { font-size:22px; }
+  .version-header .meta { font-size:11px; flex-wrap:wrap; display:flex; justify-content:center; gap:2px; }
+  .version-header .meta span { margin:0 3px; }
+  .version-header p { font-size:12px !important; }
+  h2 { font-size:17px; }
+  h3 { font-size:11px; }
+  .nav { padding:0 10px; height:auto; min-height:44px; flex-wrap:wrap; gap:6px; overflow:visible; }
+  .nav .nav-label { display:none; }
+  .nav-links { flex-wrap:wrap; gap:2px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; width:100%; padding:6px 0; }
+  .nav-links::-webkit-scrollbar { display:none; }
+  .nav a { font-size:12px; padding:5px 10px; white-space:nowrap; flex-shrink:0; }
+  .nav-pill, .nav-slider { display:none; }
+  /* 表格在移动端横向可滚动 */
+  .section { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table { font-size:12px; min-width:480px; }
+  th { padding:8px 12px; font-size:10px; }
+  td { padding:10px 12px; font-size:12px; }
+  code { font-size:11px; padding:2px 6px; }
+  .color-swatch { width:28px; height:28px; }
+  .tip { font-size:12px; padding:10px 14px; }
+  .download-btn { padding:10px 20px; font-size:13px; }
+  .download-btn .btn-sub { display:none; }
+  .download-bar { margin-top:16px; }
+  .nav-download-btn span { display:none; }
+  .nav-download-btn { padding:6px 10px; margin-left:auto; }
+  .edit-btn { padding:5px 12px; font-size:11px; }
+  .save-bar { padding:10px 14px; gap:8px; }
+  .save-bar .save-btn { padding:8px 20px; font-size:13px; }
+  .save-bar .cancel-btn { padding:8px 16px; font-size:13px; }
+  .save-bar .status { font-size:12px; }
+  pre { font-size:11px !important; padding:14px !important; }
+  .modal-box { max-width:300px; padding:24px 20px 20px; }
+  .changelog-section { padding:20px 16px 16px; }
+  .log-entry { padding:10px 12px 10px 22px; }
+  .cp-panel { width:260px; padding:12px; }
+  .cp-sv-wrap { height:150px; }
+}
+@media (max-width:420px) {
+  .container { padding:12px 8px; }
+  .section { padding:16px 12px 12px; border-radius:12px; }
+  .version-header { padding:32px 12px 28px; }
+  .version-header h1 { font-size:20px; }
+  .version-header .version-badge { font-size:10px; padding:4px 12px; }
+  h2 { font-size:16px; gap:6px; }
+  table { min-width:400px; }
+  th { padding:6px 8px; }
+  td { padding:8px; font-size:11.5px; }
+  .nav a { font-size:11px; padding:4px 8px; }
+  .section-header { flex-direction:row; gap:8px; }
+  .download-btn { padding:8px 16px; font-size:12px; }
+  .modal-box { width:92%; max-width:280px; }
+}
+</style>
+</head>
+<body>
+<!-- 权限提示弹窗 -->
+<div class="modal-overlay" id="permModal">
+  <div class="modal-box">
+    <div class="modal-icon">🔒</div>
+    <div class="modal-title">提示</div>
+    <div class="modal-body">哎呀，你暂无编辑权限，如需编辑更改请联系俊杰</div>
+    <button class="modal-confirm" onclick="closePermModal()">好的</button>
+  </div>
+</div>
+<!-- Toast 通知 -->
+<div class="toast" id="toast"></div>
+<!-- 颜色选择器 -->
+<div class="cp-overlay" id="cpOverlay"></div>
+<div class="cp-panel" id="cpPanel">
+  <div class="cp-sv-wrap" id="cpSvWrap">
+    <canvas class="cp-sv-canvas" id="cpSvCanvas"></canvas>
+    <div class="cp-sv-cursor" id="cpSvCursor"></div>
+  </div>
+  <div class="cp-slider-row">
+    <div class="cp-preview-swatch">
+      <div class="cp-checkerboard"></div>
+      <div class="cp-preview-fill" id="cpPreviewFill"></div>
+    </div>
+    <div class="cp-sliders">
+      <div class="cp-hue-wrap" id="cpHueWrap">
+        <div class="cp-hue-bar"></div>
+        <div class="cp-slider-thumb" id="cpHueThumb"></div>
+      </div>
+      <div class="cp-alpha-wrap" id="cpAlphaWrap">
+        <div class="cp-alpha-bar">
+          <div class="cp-alpha-bg"></div>
+          <div class="cp-alpha-gradient" id="cpAlphaGradient"></div>
+        </div>
+        <div class="cp-slider-thumb" id="cpAlphaThumb"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cp-inputs">
+    <div class="cp-hex-group">
+      <input class="cp-hex-input" id="cpHexInput" type="text" maxlength="9" spellcheck="false">
+      <span class="cp-input-label">HEX</span>
+    </div>
+    <div class="cp-channel-group">
+      <input class="cp-channel-input" id="cpR" type="number" min="0" max="255">
+      <span class="cp-input-label">R</span>
+    </div>
+    <div class="cp-channel-group">
+      <input class="cp-channel-input" id="cpG" type="number" min="0" max="255">
+      <span class="cp-input-label">G</span>
+    </div>
+    <div class="cp-channel-group">
+      <input class="cp-channel-input" id="cpB" type="number" min="0" max="255">
+      <span class="cp-input-label">B</span>
+    </div>
+    <div class="cp-channel-group">
+      <input class="cp-channel-input" id="cpA" type="number" min="0" max="100" step="1">
+      <span class="cp-input-label">A</span>
+    </div>
+  </div>
+</div>
+<!-- 版本头部 -->
+<header class="version-header">
+  <div class="version-badge">v1.5</div>
+  <h1>🎮 大神 App UI 设计规范</h1>
+  <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:16px;position:relative;">Design System for DaShen App · 可视化编辑 & 实时同步 Skill</p>
+  <div class="meta">
+    <span>📅 2025.03.04</span><span>·</span><span>📁 dashen-ui-spec/</span><span>·</span><span>📐 字体 · 颜色 · 间距</span><span>·</span><span>👨‍💻 设计开发：朱俊杰（Joon）</span>
+  </div>
+  <div class="download-bar">
+    <button class="download-btn" id="downloadZipBtn" onclick="downloadSkillZip()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      📦 下载 Skill 文件包
+      <span class="btn-sub">SKILL.md + references</span>
+    </button>
+  </div>
+</header>
+
+<nav class="nav" id="mainNav">
+  <span class="nav-label">快速跳转</span>
+  <div class="nav-links" id="navLinks">
+    <div class="nav-pill" id="navPill"></div>
+    <div class="nav-slider" id="navSlider"></div>
+    <a href="#changelog" data-nav>📋 日志</a>
+    <a href="#typography" data-nav>📝 字体</a>
+    <a href="#colors" data-nav>🎨 颜色</a>
+    <a href="#spacing" data-nav>📐 间距</a>
+    <a href="#buttons" data-nav>🔘 按钮</a>
+    <a href="#css" data-nav>💻 CSS</a>
+  </div>
+  <button class="nav-download-btn" id="navDownloadBtn" onclick="downloadSkillZip()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span>下载 Skill 包</span>
+  </button>
+</nav>
+
+<!-- 底部保存栏 -->
+<div class="save-bar" id="saveBar">
+  <span class="status" id="saveStatus">有未保存的修改</span>
+  <button class="cancel-btn" onclick="cancelEdits()">取消修改</button>
+  <button class="save-btn" onclick="saveAllChanges()">💾 保存并同步 Skill</button>
+</div>
+
+<div class="container">
+
+<!-- ===== 版本更新日志 ===== -->
+<div class="changelog-section" id="changelog">
+  <div class="section-header">
+    <h2>📋 版本更新日志</h2>
+    <button class="log-btn" id="genLogBtn" onclick="generateChangelog()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      更新日志
+    </button>
+  </div>
+  <div class="tip">💡 编辑规范参数并保存同步后，点击「更新日志」按钮，系统会自动对比变更并生成带时间戳的更新记录。</div>
+  <div class="log-timeline" id="logTimeline">
+    <div class="log-empty" id="logEmpty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      暂无更新记录，编辑并保存规范后可生成日志
+    </div>
+  </div>
+</div>
+
+<!-- ===== 字体规范 ===== -->
+<div class="section" id="typography">
+  <div class="section-header">
+    <h2>📝 字体规范</h2>
+    <button class="edit-btn" onclick="toggleEdit('typography', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      编辑
+    </button>
+  </div>
+
+  <h3>字体族</h3>
+  <table data-section="typography" data-group="fontFamily">
+    <tr><th>字体名称</th><th>使用场景</th></tr>
+    <tr><td data-field="name">PingFang SC</td><td data-field="usage">中文正文、标题（主字体）</td></tr>
+    <tr><td data-field="name">MiSans / MiSans VF</td><td data-field="usage">数字、英文强调、游戏化标题</td></tr>
+    <tr><td data-field="name">SF Pro Display</td><td data-field="usage">iOS 系统 UI（状态栏时间等）</td></tr>
+  </table>
+
+  <h3>T1 级（大字）</h3>
+  <table data-section="typography" data-group="t1">
+    <tr><th>Token</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th></tr>
+    <tr><td data-field="token"><code>T1/18/18_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">18px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">24–26px</td></tr>
+    <tr><td data-field="token"><code>T1/16/16_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">16px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">24px</td></tr>
+    <tr><td data-field="token"><code>T1/16/16_R</code></td><td data-field="family">PingFang SC</td><td data-field="size">16px</td><td data-field="style">Regular(400)</td><td data-field="lineHeight">21px</td></tr>
+  </table>
+
+  <h3>T2 级（中字）</h3>
+  <table data-section="typography" data-group="t2">
+    <tr><th>Token</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th></tr>
+    <tr><td data-field="token"><code>T2/15/15_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">15px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">19–22px</td></tr>
+    <tr><td data-field="token"><code>T2/14/14_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">14px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">18–22px</td></tr>
+    <tr><td data-field="token"><code>T2/14/14_R</code></td><td data-field="family">PingFang SC</td><td data-field="size">14px</td><td data-field="style">Regular(400)</td><td data-field="lineHeight">18–22px</td></tr>
+    <tr><td data-field="token"><code>T2/13/13_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">13px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">17–20px</td></tr>
+    <tr><td data-field="token"><code>T2/13/13_R</code></td><td data-field="family">PingFang SC</td><td data-field="size">13px</td><td data-field="style">Regular(400)</td><td data-field="lineHeight">17–20px</td></tr>
+  </table>
+
+  <h3>T3 级（小字）</h3>
+  <table data-section="typography" data-group="t3">
+    <tr><th>Token</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th></tr>
+    <tr><td data-field="token"><code>T3/12/12_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">12px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">14–16px</td></tr>
+    <tr><td data-field="token"><code>T3/12/12_R</code></td><td data-field="family">PingFang SC</td><td data-field="size">12px</td><td data-field="style">Regular(400)</td><td data-field="lineHeight">14–16px</td></tr>
+    <tr><td data-field="token"><code>T3/10/10_M</code></td><td data-field="family">PingFang SC</td><td data-field="size">10px</td><td data-field="style">Medium(500)</td><td data-field="lineHeight">13px</td></tr>
+  </table>
+
+  <h3>MiSans 特殊场景</h3>
+  <table data-section="typography" data-group="misans">
+    <tr><th>用途</th><th>字体</th><th>字号</th><th>字重</th><th>行高</th></tr>
+    <tr><td data-field="usage">游戏化大标题</td><td data-field="family">MiSans VF</td><td data-field="size">34px</td><td data-field="style">Bold(700)</td><td data-field="lineHeight">34px</td></tr>
+    <tr><td data-field="usage">卡片主标题</td><td data-field="family">MiSans VF</td><td data-field="size">20px</td><td data-field="style">Semibold(600)</td><td data-field="lineHeight">20px</td></tr>
+    <tr><td data-field="usage">卡片副标题</td><td data-field="family">MiSans VF</td><td data-field="size">18px</td><td data-field="style">Semibold(600)</td><td data-field="lineHeight">24px</td></tr>
+    <tr><td data-field="usage">强调文字</td><td data-field="family">MiSans</td><td data-field="size">16px</td><td data-field="style">Bold(700)</td><td data-field="lineHeight">16–20px</td></tr>
+    <tr><td data-field="usage">徽章数字</td><td data-field="family">MiSans VF</td><td data-field="size">12px</td><td data-field="style">Bold(700)</td><td data-field="lineHeight">10px</td></tr>
+    <tr><td data-field="usage">小角标</td><td data-field="family">MiSans</td><td data-field="size">10px</td><td data-field="style">Bold(700)</td><td data-field="lineHeight">10px</td></tr>
+  </table>
+</div>
+<!-- ===== 颜色规范 ===== -->
+<div class="section" id="colors">
+  <div class="section-header">
+    <h2>🎨 颜色规范</h2>
+    <button class="edit-btn" onclick="toggleEdit('colors', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      编辑
+    </button>
+  </div>
+
+  <h3>文字色系</h3>
+  <table data-section="colors" data-group="textColors">
+    <tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
+    <tr><td data-field="token">文字_标题_2025改版</td><td data-field="value"><code>#000000</code></td><td><span class="color-swatch" style="background:#000000"></span></td><td data-field="usage">主标题、一级文字</td></tr>
+    <tr><td data-field="token">文字_标题</td><td data-field="value"><code>#17171B</code></td><td><span class="color-swatch" style="background:#17171B"></span></td><td data-field="usage">次级标题（旧版）</td></tr>
+    <tr><td data-field="token">文字_辅助_2025改版</td><td data-field="value"><code>rgba(60,60,67,0.6)</code></td><td><span class="color-swatch" style="background:rgba(60,60,67,0.6)"></span></td><td data-field="usage">辅助说明、时间戳</td></tr>
+    <tr><td data-field="token">文字_次要提醒_2025改版</td><td data-field="value"><code>rgba(60,61,67,0.3)</code></td><td><span class="color-swatch" style="background:rgba(60,61,67,0.3)"></span></td><td data-field="usage">占位符、弱提示</td></tr>
+    <tr><td data-field="token">文字_弱提醒_2025改版</td><td data-field="value"><code>rgba(60,60,67,0.18)</code></td><td><span class="color-swatch" style="background:rgba(60,60,67,0.18)"></span></td><td data-field="usage">极弱提示文字</td></tr>
+    <tr><td data-field="token">文字_纯白</td><td data-field="value"><code>#FFFFFF</code></td><td><span class="color-swatch" style="background:#FFFFFF"></span></td><td data-field="usage">深色/彩色背景文字</td></tr>
+    <tr><td data-field="token">文字_纯白_60%</td><td data-field="value"><code>rgba(255,255,255,0.6)</code></td><td><span class="color-swatch" style="background:rgba(255,255,255,0.6);border:1px solid #ccc"></span></td><td data-field="usage">深色背景辅助文字</td></tr>
+  </table>
+
+  <h3>品牌色系</h3>
+  <table data-section="colors" data-group="brandColors">
+    <tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
+    <tr><td data-field="token">品牌/无限红</td><td data-field="value"><code>#FA4A4A</code></td><td><span class="color-swatch" style="background:#FA4A4A"></span></td><td data-field="usage">主品牌红，点赞、CTA、强调</td></tr>
+  </table>
+
+  <h3>背景色系</h3>
+  <table data-section="colors" data-group="bgColors">
+    <tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
+    <tr><td data-field="token">一级背景</td><td data-field="value"><code>#FFFFFF</code></td><td><span class="color-swatch" style="background:#FFFFFF"></span></td><td data-field="usage">页面主背景、卡片白底</td></tr>
+    <tr><td data-field="token">二级背景</td><td data-field="value"><code>#F8F8FA</code></td><td><span class="color-swatch" style="background:#F8F8FA"></span></td><td data-field="usage">内容区域、列表背景</td></tr>
+    <tr><td data-field="token">三级背景</td><td data-field="value"><code>#ECEDF2</code></td><td><span class="color-swatch" style="background:#ECEDF2"></span></td><td data-field="usage">输入框、标签、禁用态</td></tr>
+  </table>
+
+  <h3>分割线 & 蒙层</h3>
+  <table data-section="colors" data-group="dividerColors">
+    <tr><th>Token</th><th>色值</th><th>预览</th><th>用途</th></tr>
+    <tr><td data-field="token">分割线_8%</td><td data-field="value"><code>rgba(0,0,0,0.08)</code></td><td><span class="color-swatch" style="background:rgba(0,0,0,0.08)"></span></td><td data-field="usage">常规列表分割线</td></tr>
+    <tr><td data-field="token">分割线_12%</td><td data-field="value"><code>rgba(0,0,0,0.12)</code></td><td><span class="color-swatch" style="background:rgba(0,0,0,0.12)"></span></td><td data-field="usage">强调分割线、边框</td></tr>
+  </table>
+
+  <h3>功能色</h3>
+  <table data-section="colors" data-group="funcColors">
+    <tr><th>色值</th><th>预览</th><th>用途</th></tr>
+    <tr><td data-field="value"><code>#999999</code></td><td><span class="color-swatch" style="background:#999999"></span></td><td data-field="usage">灰色辅助文字（旧版）</td></tr>
+    <tr><td data-field="value"><code>#333333</code></td><td><span class="color-swatch" style="background:#333333"></span></td><td data-field="usage">深灰标题（旧版）</td></tr>
+    <tr><td data-field="value"><code>#D8D8D8</code></td><td><span class="color-swatch" style="background:#D8D8D8"></span></td><td data-field="usage">浅灰分割/边框</td></tr>
+    <tr><td data-field="value"><code>#CCCCCC</code></td><td><span class="color-swatch" style="background:#CCCCCC"></span></td><td data-field="usage">禁用色</td></tr>
+  </table>
+
+  <h3>渐变色</h3>
+  <table data-section="colors" data-group="gradients">
+    <tr><th>场景</th><th>预览</th><th>渐变值</th></tr>
+    <tr><td data-field="scene">页面顶部渐变</td><td><span class="color-swatch" style="background:linear-gradient(180deg,#F5F6F9,#FFF)"></span></td><td data-field="value"><code>linear-gradient(180deg, #F5F6F9 0%, #FFFFFF 100%)</code></td></tr>
+    <tr><td data-field="scene">金刚区-金色</td><td><span class="color-swatch" style="background:linear-gradient(150deg,#AB7522,#E3C76B)"></span></td><td data-field="value"><code>linear-gradient(150deg, #AB7522 0%, #E3C76B 92%)</code></td></tr>
+    <tr><td data-field="scene">金刚区-橙色</td><td><span class="color-swatch" style="background:linear-gradient(150deg,#BE5B00,#FFA342)"></span></td><td data-field="value"><code>linear-gradient(150deg, #BE5B00 0%, #FFA342 92%)</code></td></tr>
+    <tr><td data-field="scene">金刚区-玫瑰</td><td><span class="color-swatch" style="background:linear-gradient(147deg,#7C3D2A,#D08068)"></span></td><td data-field="value"><code>linear-gradient(147deg, #7C3D2A 0%, #D08068 98%)</code></td></tr>
+    <tr><td data-field="scene">黄金主题</td><td><span class="color-swatch" style="background:linear-gradient(180deg,#D69F2C,#FFBC32)"></span></td><td data-field="value"><code>linear-gradient(180deg, #D69F2C 0%, #FFBC32 100%)</code></td></tr>
+  </table>
+</div>
+<!-- ===== 间距规范 ===== -->
+<div class="section" id="spacing">
+  <div class="section-header">
+    <h2>📐 间距规范</h2>
+    <button class="edit-btn" onclick="toggleEdit('spacing', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      编辑
+    </button>
+  </div>
+
+  <h3>页面级间距</h3>
+  <table data-section="spacing" data-group="pageSpacing">
+    <tr><th>位置</th><th>值</th><th>说明</th></tr>
+    <tr><td data-field="position">页面左右边距</td><td data-field="value"><code>9px</code></td><td data-field="desc">内容区距屏幕左右边缘</td></tr>
+    <tr><td data-field="position">卡片内部 padding</td><td data-field="value"><code>6px</code></td><td data-field="desc">卡片四周内边距</td></tr>
+    <tr><td data-field="position">列表项 gap</td><td data-field="value"><code>9px</code></td><td data-field="desc">双列瀑布流卡片间距</td></tr>
+    <tr><td data-field="position">筛选 Tab 间距</td><td data-field="value"><code>21px</code></td><td data-field="desc">顶部分类标签之间</td></tr>
+    <tr><td data-field="position">导航 Tab 项间距</td><td data-field="value"><code>8px</code></td><td data-field="desc">导航栏 Tab 子项 gap</td></tr>
+  </table>
+
+  <h3>组件尺寸</h3>
+  <table data-section="spacing" data-group="componentSize">
+    <tr><th>组件</th><th>尺寸</th><th>备注</th></tr>
+    <tr><td data-field="component">状态栏</td><td data-field="size">44px 高</td><td data-field="note">iPhone 16 Pro</td></tr>
+    <tr><td data-field="component">导航栏</td><td data-field="size">44px 高</td><td data-field="note">含分割线 0.5px</td></tr>
+    <tr><td data-field="component">顶部 Banner 区</td><td data-field="size">88px 高</td><td data-field="note">状态栏 + 导航栏</td></tr>
+    <tr><td data-field="component">底部 Tab 栏</td><td data-field="size">87px 高</td><td data-field="note">含底部安全区</td></tr>
+    <tr><td data-field="component">金刚区卡片</td><td data-field="size">122 × 60px</td><td data-field="note">圆角 12px</td></tr>
+    <tr><td data-field="component">双列卡片宽度</td><td data-field="size">188px</td><td data-field="note">间距 9px，页边距 9px</td></tr>
+    <tr><td data-field="component">卡片图片区高度</td><td data-field="size">250px</td><td data-field="note">双列内容卡片</td></tr>
+    <tr><td data-field="component">点赞图标</td><td data-field="size">16 × 16px</td><td data-field="note">icon/16/点赞</td></tr>
+  </table>
+
+  <h3>圆角规范</h3>
+  <table data-section="spacing" data-group="borderRadius">
+    <tr><th>场景</th><th>圆角值</th></tr>
+    <tr><td data-field="scene">内容卡片</td><td data-field="value"><code>12px</code></td></tr>
+    <tr><td data-field="scene">金刚区卡片</td><td data-field="value"><code>12px</code></td></tr>
+    <tr><td data-field="scene">用户头像（方形）</td><td data-field="value"><code>4px</code></td></tr>
+    <tr><td data-field="scene">底部弹窗</td><td data-field="value"><code>16–20px</code></td></tr>
+  </table>
+
+  <h3>元素间距</h3>
+  <table data-section="spacing" data-group="elementSpacing">
+    <tr><th>场景</th><th>间距</th></tr>
+    <tr><td data-field="scene">图标与文字</td><td data-field="value"><code>3px</code></td></tr>
+    <tr><td data-field="scene">行内小元素</td><td data-field="value"><code>1px</code></td></tr>
+    <tr><td data-field="scene">卡片文字顶部内边距</td><td data-field="value"><code>6px</code></td></tr>
+    <tr><td data-field="scene">卡片文字底部行距</td><td data-field="value"><code>9px</code></td></tr>
+  </table>
+</div>
+
+<!-- ===== 按钮交互状态 ===== -->
+<div class="section" id="buttons">
+  <div class="section-header">
+    <h2>🔘 按钮交互状态 <span style="font-size:12px;color:#EA580C;background:#FFF7ED;padding:2px 8px;border-radius:4px;margin-left:8px;">待补充</span></h2>
+  </div>
+  <div class="tip">⚠️ 以下为预留结构，请 UI 设计师根据实际设计稿补充完善。</div>
+
+  <h3>主按钮 (Primary)</h3>
+  <table>
+    <tr><th>状态</th><th>背景色</th><th>文字色</th><th>圆角</th><th>预览</th></tr>
+    <tr><td>默认</td><td><code>#FA4A4A</code></td><td><code>#FFFFFF</code></td><td><code>8px</code></td><td><button style="background:#FA4A4A;color:#fff;border:none;padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;">立即购买</button></td></tr>
+    <tr><td>按压</td><td><code>待补充</code></td><td><code>#FFFFFF</code></td><td><code>8px</code></td><td><button style="background:#d93e3e;color:#fff;border:none;padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;opacity:0.9;">立即购买</button></td></tr>
+    <tr><td>禁用</td><td><code>待补充</code></td><td><code>待补充</code></td><td><code>8px</code></td><td><button style="background:#ECEDF2;color:rgba(60,60,67,0.3);border:none;padding:8px 24px;border-radius:8px;font-size:14px;font-weight:500;">立即购买</button></td></tr>
+  </table>
+</div>
+
+<!-- ===== CSS 变量 ===== -->
+<div class="section" id="css">
+  <div class="section-header"><h2>💻 CSS 变量定义</h2></div>
+  <div class="tip">💡 编辑上方表格并保存后，对应的 Markdown 文件会自动更新，AI 生成代码时会使用最新的规范值。</div>
+  <pre style="background:#1e1e1e;color:#d4d4d4;padding:20px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.6;">
+<span style="color:#569cd6;">:root</span> {
+  <span style="color:#6A9955;">/* 文字色 */</span>
+  <span style="color:#9cdcfe;">--color-text-title</span>: <span style="color:#ce9178;">#000000</span>;
+  <span style="color:#9cdcfe;">--color-text-secondary</span>: <span style="color:#ce9178;">rgba(60, 60, 67, 0.6)</span>;
+  <span style="color:#9cdcfe;">--color-text-hint</span>: <span style="color:#ce9178;">rgba(60, 61, 67, 0.3)</span>;
+  <span style="color:#6A9955;">/* 品牌色 */</span>
+  <span style="color:#9cdcfe;">--color-brand-red</span>: <span style="color:#ce9178;">#FA4A4A</span>;
+  <span style="color:#6A9955;">/* 背景色 */</span>
+  <span style="color:#9cdcfe;">--color-bg-primary</span>: <span style="color:#ce9178;">#FFFFFF</span>;
+  <span style="color:#9cdcfe;">--color-bg-secondary</span>: <span style="color:#ce9178;">#F8F8FA</span>;
+  <span style="color:#9cdcfe;">--color-bg-tertiary</span>: <span style="color:#ce9178;">#ECEDF2</span>;
+  <span style="color:#6A9955;">/* 分割线 & 蒙层 */</span>
+  <span style="color:#9cdcfe;">--color-divider</span>: <span style="color:#ce9178;">rgba(0, 0, 0, 0.08)</span>;
+  <span style="color:#9cdcfe;">--color-overlay</span>: <span style="color:#ce9178;">rgba(0, 0, 0, 0.5)</span>;
+  <span style="color:#6A9955;">/* 字体 */</span>
+  <span style="color:#9cdcfe;">--font-primary</span>: <span style="color:#ce9178;">"PingFang SC", -apple-system, sans-serif</span>;
+  <span style="color:#9cdcfe;">--font-number</span>: <span style="color:#ce9178;">"MiSans", "PingFang SC", sans-serif</span>;
+}</pre>
+</div>
+
+<!-- 页脚 -->
+<div style="text-align:center;padding:48px 0 32px;margin-top:8px;">
+  <div style="width:40px;height:2px;background:linear-gradient(90deg,#FA4A4A,#ff6b6b);margin:0 auto 20px;border-radius:1px;"></div>
+  <div style="color:#17171B;font-size:14px;font-weight:500;margin-bottom:4px;">大神 App UI 设计规范</div>
+  <div style="color:rgba(60,60,67,0.4);font-size:12px;">v1.5 · 2025.03.04 · Powered by CodeMaker Skill</div>
+</div>
+
+</div>
+<script>
+// ===== 编辑状态管理 =====
+const editState = { typography: false, colors: false, spacing: false };
+let changeCount = 0;
+let originalData = {};
+let pendingDiffs = []; // 本次保存产生的差异
+let snapshotBefore = null; // 编辑前快照
+const API_BASE = window.location.port === '3200' ? '' : 'http://localhost:3200';
+
+// 采集当前所有表格数据的快照
+function takeSnapshot() {
+  const snap = {};
+  document.querySelectorAll('table[data-section][data-group]').forEach(table => {
+    const sec = table.dataset.section;
+    const grp = table.dataset.group;
+    const key = sec + '.' + grp;
+    snap[key] = [];
+    table.querySelectorAll('tr:not(:first-child)').forEach(row => {
+      const obj = {};
+      row.querySelectorAll('td[data-field]').forEach(td => {
+        obj[td.dataset.field] = td.textContent.trim();
+      });
+      if (Object.keys(obj).length > 0) snap[key].push(obj);
+    });
+  });
+  return snap;
+}
+
+// 对比两个快照，返回差异列表
+function diffSnapshots(before, after) {
+  const diffs = [];
+  const sectionNames = { typography: '字体规范', colors: '颜色规范', spacing: '间距规范' };
+  const groupNames = {
+    fontFamily: '字体族', t1: 'T1级', t2: 'T2级', t3: 'T3级', misans: 'MiSans',
+    textColors: '文字色系', brandColors: '品牌色系', bgColors: '背景色系',
+    dividerColors: '分割线', funcColors: '功能色', gradients: '渐变色',
+    pageSpacing: '页面间距', componentSize: '组件尺寸',
+    elementSpacing: '元素间距', borderRadius: '圆角规范'
+  };
+  const allKeys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  allKeys.forEach(key => {
+    const [sec, grp] = key.split('.');
+    const bArr = before[key] || [];
+    const aArr = after[key] || [];
+    const maxLen = Math.max(bArr.length, aArr.length);
+    for (let i = 0; i < maxLen; i++) {
+      const bRow = bArr[i] || {};
+      const aRow = aArr[i] || {};
+      const fields = new Set([...Object.keys(bRow), ...Object.keys(aRow)]);
+      fields.forEach(f => {
+        const bv = (bRow[f] || '').trim();
+        const av = (aRow[f] || '').trim();
+        if (bv !== av) {
+          // 找出该行的标识字段（token/name/position/component/scene/usage 等第一个字段）
+          const identifier = aRow.token || aRow.name || aRow.position || aRow.component || aRow.scene || aRow.usage || ('第' + (i+1) + '行');
+          diffs.push({
+            section: sectionNames[sec] || sec,
+            group: groupNames[grp] || grp,
+            identifier: identifier,
+            field: f,
+            oldVal: bv || '(空)',
+            newVal: av || '(空)'
+          });
+        }
+      });
+    }
+  });
+  return diffs;
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || '');
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+function toggleEdit(section, btn) {
+  editState[section] = !editState[section];
+  const tables = document.querySelectorAll('table[data-section="' + section + '"]');
+  tables.forEach(table => {
+    const cells = table.querySelectorAll('td[data-field]');
+    cells.forEach(cell => {
+      if (editState[section]) {
+        if (!originalData[cell.id]) {
+          cell.id = cell.id || ('cell_' + Math.random().toString(36).substr(2,9));
+          originalData[cell.id] = cell.textContent;
+        }
+        cell.contentEditable = 'true';
+        cell.addEventListener('input', onCellEdit);
+      } else {
+        cell.contentEditable = 'false';
+        cell.removeEventListener('input', onCellEdit);
+      }
+    });
+  });
+  btn.classList.toggle('active', editState[section]);
+  btn.innerHTML = editState[section]
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg> 编辑中'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+  if (editState[section]) {
+    // 进入编辑时拍摄快照
+    if (!snapshotBefore) snapshotBefore = takeSnapshot();
+    showToast('已进入编辑模式，点击单元格即可修改', '');
+  }
+}
+
+function onCellEdit(e) {
+  changeCount++;
+  document.getElementById('saveBar').classList.add('visible');
+  document.getElementById('saveStatus').textContent = '有 ' + changeCount + ' 处修改未保存';
+}
+
+function cancelEdits() {
+  Object.keys(originalData).forEach(id => {
+    const cell = document.getElementById(id);
+    if (cell) { cell.textContent = originalData[id]; cell.contentEditable = 'false'; }
+  });
+  originalData = {};
+  changeCount = 0;
+  document.getElementById('saveBar').classList.remove('visible');
+  Object.keys(editState).forEach(k => editState[k] = false);
+  document.querySelectorAll('.edit-btn.active').forEach(b => {
+    b.classList.remove('active');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+  });
+  showToast('已取消所有修改', '');
+}
+
+function collectTableData(section, group) {
+  const table = document.querySelector('table[data-section="' + section + '"][data-group="' + group + '"]');
+  if (!table) return [];
+  const rows = table.querySelectorAll('tr:not(:first-child)');
+  const result = [];
+  rows.forEach(row => {
+    const obj = {};
+    row.querySelectorAll('td[data-field]').forEach(td => {
+      obj[td.dataset.field] = td.textContent.trim();
+    });
+    if (Object.keys(obj).length > 0) result.push(obj);
+  });
+  return result;
+}
+
+async function saveAllChanges() {
+  const btn = document.querySelector('.save-btn');
+  btn.textContent = '⏳ 保存中...';
+  btn.disabled = true;
+
+  const payload = {
+    typography: {
+      fontFamily: collectTableData('typography', 'fontFamily'),
+      t1: collectTableData('typography', 't1'),
+      t2: collectTableData('typography', 't2'),
+      t3: collectTableData('typography', 't3'),
+      misans: collectTableData('typography', 'misans')
+    },
+    colors: {
+      textColors: collectTableData('colors', 'textColors'),
+      brandColors: collectTableData('colors', 'brandColors'),
+      bgColors: collectTableData('colors', 'bgColors'),
+      dividerColors: collectTableData('colors', 'dividerColors'),
+      overlayColors: [],
+      funcColors: collectTableData('colors', 'funcColors'),
+      gradients: collectTableData('colors', 'gradients')
+    },
+    spacing: {
+      pageSpacing: collectTableData('spacing', 'pageSpacing'),
+      componentSize: collectTableData('spacing', 'componentSize'),
+      elementSpacing: collectTableData('spacing', 'elementSpacing'),
+      borderRadius: collectTableData('spacing', 'borderRadius')
+    }
+  };
+
+  try {
+    const resp = await fetch(API_BASE + '/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (data.success) {
+      const syncMsg = data.saved.skillMd ? '✅ 已同步 SKILL.md + references（AI 助手已更新）' : '✅ 已保存并同步到 Skill 文件！';
+      showToast(syncMsg, 'success');
+      // 计算差异
+      if (snapshotBefore) {
+        const snapshotAfter = takeSnapshot();
+        pendingDiffs = diffSnapshots(snapshotBefore, snapshotAfter);
+        snapshotBefore = null;
+        if (pendingDiffs.length > 0) {
+          const logBtn = document.getElementById('genLogBtn');
+          logBtn.disabled = false;
+          logBtn.classList.add('has-pending');
+          logBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> 更新日志 <span class="change-count">' + pendingDiffs.length + '</span>';
+        }
+      }
+      changeCount = 0;
+      originalData = {};
+      document.getElementById('saveBar').classList.remove('visible');
+      // 退出编辑模式
+      document.querySelectorAll('td[contenteditable="true"]').forEach(td => td.contentEditable = 'false');
+      Object.keys(editState).forEach(k => editState[k] = false);
+      document.querySelectorAll('.edit-btn.active').forEach(b => {
+        b.classList.remove('active');
+        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+      });
+    } else {
+      showToast('❌ 保存失败: ' + (data.error || '未知错误'), 'error');
+    }
+  } catch (e) {
+    showToast('❌ 无法连接本地服务，请先运行: node server.js', 'error');
+  }
+  btn.innerHTML = '💾 保存并同步 Skill';
+  btn.disabled = false;
+}
+
+// ===== 更新日志功能 =====
+function renderLogEntry(entry) {
+  let itemsHtml = '';
+  entry.changes.forEach(c => {
+    itemsHtml += '<div class="log-item">'
+      + '<span class="log-field">' + c.section + ' › ' + c.group + ' › ' + c.identifier + ' › ' + c.field + '</span>'
+      + '<span class="log-arrow">→</span>'
+      + '<span class="log-old">' + c.oldVal + '</span>'
+      + '<span class="log-arrow">→</span>'
+      + '<span class="log-new">' + c.newVal + '</span>'
+      + '</div>';
+  });
+  return '<div class="log-entry">'
+    + '<div class="log-time">🕐 ' + entry.time + '  (' + entry.changes.length + ' 项变更)</div>'
+    + '<div class="log-changes">' + itemsHtml + '</div>'
+    + '</div>';
+}
+
+const MAX_VISIBLE_LOGS = 4;
+let logExpanded = false;
+
+function applyLogFolding() {
+  const timeline = document.getElementById('logTimeline');
+  const entries = timeline.querySelectorAll('.log-entry');
+  const totalCount = entries.length;
+
+  // 移除旧的「查看更多」按钮
+  const oldBtn = timeline.querySelector('.log-show-more');
+  if (oldBtn) oldBtn.remove();
+
+  if (totalCount <= MAX_VISIBLE_LOGS) {
+    // 不需要折叠，全部显示
+    entries.forEach(e => e.classList.remove('log-hidden'));
+    logExpanded = false;
+    return;
+  }
+
+  // 超出4条，根据展开状态决定显示
+  entries.forEach((entry, i) => {
+    if (logExpanded || i < MAX_VISIBLE_LOGS) {
+      entry.classList.remove('log-hidden');
+    } else {
+      entry.classList.add('log-hidden');
+    }
+  });
+
+  // 添加「查看更多 / 收起」按钮
+  const hiddenCount = totalCount - MAX_VISIBLE_LOGS;
+  const btnLabel = logExpanded
+    ? '收起'
+    : '查看更多 (' + hiddenCount + ' 条)';
+  const btnHtml = '<button class="log-show-more' + (logExpanded ? ' expanded' : '') + '" onclick="toggleLogExpand()">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>'
+    + btnLabel
+    + '</button>';
+  timeline.insertAdjacentHTML('beforeend', btnHtml);
+}
+
+function toggleLogExpand() {
+  logExpanded = !logExpanded;
+  applyLogFolding();
+}
+
+async function generateChangelog() {
+  if (!pendingDiffs || pendingDiffs.length === 0) {
+    showToast('暂无日志更新', '');
+    return;
+  }
+
+  const now = new Date();
+  const timeStr = now.getFullYear() + '/'
+    + String(now.getMonth()+1).padStart(2,'0') + '/'
+    + String(now.getDate()).padStart(2,'0') + ' '
+    + String(now.getHours()).padStart(2,'0') + ':'
+    + String(now.getMinutes()).padStart(2,'0') + ':'
+    + String(now.getSeconds()).padStart(2,'0');
+
+  const logEntry = { time: timeStr, changes: pendingDiffs };
+
+  try {
+    const resp = await fetch(API_BASE + '/api/changelog', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(logEntry)
+    });
+    const data = await resp.json();
+    if (data.success) {
+      // 隐藏空状态
+      const empty = document.getElementById('logEmpty');
+      if (empty) empty.style.display = 'none';
+      // 插入到时间线顶部
+      const timeline = document.getElementById('logTimeline');
+      timeline.insertAdjacentHTML('afterbegin', renderLogEntry(logEntry));
+      // 重新应用折叠逻辑
+      logExpanded = false;
+      applyLogFolding();
+      // 重置按钮
+      const logBtn = document.getElementById('genLogBtn');
+      logBtn.disabled = true;
+      logBtn.classList.remove('has-pending');
+      logBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> 更新日志';
+      pendingDiffs = [];
+      showToast('✅ 更新日志已记录！', 'success');
+      // 滚动到日志区
+      document.getElementById('changelog').scrollIntoView({ behavior: 'smooth' });
+    } else {
+      showToast('❌ 日志保存失败: ' + (data.error || ''), 'error');
+    }
+  } catch (e) {
+    showToast('❌ 无法连接服务，请确保 server.js 正在运行', 'error');
+  }
+}
+
+async function loadChangelog() {
+  try {
+    const resp = await fetch(API_BASE + '/api/changelog');
+    const data = await resp.json();
+    if (data.logs && data.logs.length > 0) {
+      const empty = document.getElementById('logEmpty');
+      if (empty) empty.style.display = 'none';
+      const timeline = document.getElementById('logTimeline');
+      // 按时间倒序显示（最新的在上面）
+      data.logs.reverse().forEach(entry => {
+        timeline.insertAdjacentHTML('beforeend', renderLogEntry(entry));
+      });
+      // 应用折叠逻辑
+      applyLogFolding();
+    }
+  } catch (e) {
+    // 静默失败，可能是直接打开 html 文件而非通过服务
+  }
+}
+
+// 页面加载时读取历史日志
+window.addEventListener('DOMContentLoaded', loadChangelog);
+
+// ===== 颜色选择器 =====
+const CP = {
+  panel: null, overlay: null, svCanvas: null, svCtx: null, svCursor: null, svWrap: null,
+  hueWrap: null, hueThumb: null, alphaWrap: null, alphaThumb: null, alphaGradient: null,
+  previewFill: null, hexInput: null, rInput: null, gInput: null, bInput: null, aInput: null,
+  // 当前颜色状态 (HSV + Alpha)
+  h: 0, s: 1, v: 1, a: 1,
+  // 当前绑定的 TD 单元格
+  targetCell: null,
+  // 拖拽标记
+  dragging: null, // 'sv' | 'hue' | 'alpha'
+  init() {
+    this.panel = document.getElementById('cpPanel');
+    this.overlay = document.getElementById('cpOverlay');
+    this.svCanvas = document.getElementById('cpSvCanvas');
+    this.svCtx = this.svCanvas.getContext('2d');
+    this.svCursor = document.getElementById('cpSvCursor');
+    this.svWrap = document.getElementById('cpSvWrap');
+    this.hueWrap = document.getElementById('cpHueWrap');
+    this.hueThumb = document.getElementById('cpHueThumb');
+    this.alphaWrap = document.getElementById('cpAlphaWrap');
+    this.alphaThumb = document.getElementById('cpAlphaThumb');
+    this.alphaGradient = document.getElementById('cpAlphaGradient');
+    this.previewFill = document.getElementById('cpPreviewFill');
+    this.hexInput = document.getElementById('cpHexInput');
+    this.rInput = document.getElementById('cpR');
+    this.gInput = document.getElementById('cpG');
+    this.bInput = document.getElementById('cpB');
+    this.aInput = document.getElementById('cpA');
+    // 绑定事件
+    this.overlay.addEventListener('click', () => this.close());
+    // SV 面板拖拽
+    this.svWrap.addEventListener('mousedown', e => { e.preventDefault(); this.dragging = 'sv'; this.handleSV(e); });
+    this.hueWrap.addEventListener('mousedown', e => { e.preventDefault(); this.dragging = 'hue'; this.handleHue(e); });
+    this.alphaWrap.addEventListener('mousedown', e => { e.preventDefault(); this.dragging = 'alpha'; this.handleAlpha(e); });
+    document.addEventListener('mousemove', e => {
+      if (!this.dragging) return;
+      e.preventDefault();
+      if (this.dragging === 'sv') this.handleSV(e);
+      else if (this.dragging === 'hue') this.handleHue(e);
+      else if (this.dragging === 'alpha') this.handleAlpha(e);
+    });
+    document.addEventListener('mouseup', () => { this.dragging = null; });
+    // 输入框事件
+    this.hexInput.addEventListener('change', () => this.onHexInput());
+    this.rInput.addEventListener('change', () => this.onRGBAInput());
+    this.gInput.addEventListener('change', () => this.onRGBAInput());
+    this.bInput.addEventListener('change', () => this.onRGBAInput());
+    this.aInput.addEventListener('change', () => this.onRGBAInput());
+    // 拦截颜色单元格点击
+    document.addEventListener('click', e => {
+      const td = e.target.closest('td[data-field="value"]');
+      if (!td) return;
+      const table = td.closest('table[data-section="colors"]');
+      if (!table) return;
+      // 仅在编辑模式下触发
+      if (td.getAttribute('contentEditable') !== 'true') return;
+      // 渐变色不用颜色选择器
+      const group = table.dataset.group;
+      if (group === 'gradients') return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.openFor(td);
+    }, true);
+  },
+  openFor(td) {
+    this.targetCell = td;
+    // 解析当前色值
+    const text = td.textContent.trim();
+    const parsed = this.parseColor(text);
+    this.h = parsed.h; this.s = parsed.s; this.v = parsed.v; this.a = parsed.a;
+    // 设置 canvas 尺寸
+    const rect = this.svWrap.getBoundingClientRect();
+    this.svCanvas.width = rect.width;
+    this.svCanvas.height = rect.height;
+    // 定位面板：在单元格下方
+    const tdRect = td.getBoundingClientRect();
+    let top = tdRect.bottom + 8;
+    let left = tdRect.left;
+    // 边界检测
+    if (top + 340 > window.innerHeight) top = tdRect.top - 340;
+    if (left + 280 > window.innerWidth) left = window.innerWidth - 296;
+    if (left < 8) left = 8;
+    if (top < 8) top = 8;
+    this.panel.style.top = top + 'px';
+    this.panel.style.left = left + 'px';
+    this.overlay.classList.add('visible');
+    this.panel.classList.add('visible');
+    this.renderAll();
+  },
+  close() {
+    this.overlay.classList.remove('visible');
+    this.panel.classList.remove('visible');
+    this.targetCell = null;
+  },
+  // HSV → RGB
+  hsvToRgb(h, s, v) {
+    let r, g, b;
+    const i = Math.floor(h / 60) % 6;
+    const f = h / 60 - i;
+    const p = v * (1 - s);
+    const q = v * (1 - f * s);
+    const t = v * (1 - (1 - f) * s);
+    switch (i) {
+      case 0: r = v; g = t; b = p; break;
+      case 1: r = q; g = v; b = p; break;
+      case 2: r = p; g = v; b = t; break;
+      case 3: r = p; g = q; b = v; break;
+      case 4: r = t; g = p; b = v; break;
+      case 5: r = v; g = p; b = q; break;
+    }
+    return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
+  },
+  // RGB → HSV
+  rgbToHsv(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0, s = max === 0 ? 0 : d / max, v = max;
+    if (d !== 0) {
+      switch (max) {
+        case r: h = ((g - b) / d + (g < b ? 6 : 0)); break;
+        case g: h = ((b - r) / d + 2); break;
+        case b: h = ((r - g) / d + 4); break;
+      }
+      h *= 60;
+    }
+    return { h, s, v };
+  },
+  // 解析各种颜色格式
+  parseColor(str) {
+    str = str.trim();
+    let r = 0, g = 0, b = 0, a = 1;
+    // 尝试 rgba(r,g,b,a)
+    const rgbaMatch = str.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/i);
+    if (rgbaMatch) {
+      r = parseInt(rgbaMatch[1]); g = parseInt(rgbaMatch[2]); b = parseInt(rgbaMatch[3]);
+      a = rgbaMatch[4] !== undefined ? parseFloat(rgbaMatch[4]) : 1;
+    }
+    // 尝试 HEX
+    else {
+      const hexMatch = str.match(/#([0-9a-f]{3,8})/i);
+      if (hexMatch) {
+        let hex = hexMatch[1];
+        if (hex.length === 3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+        if (hex.length === 4) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3];
+        r = parseInt(hex.substr(0,2),16);
+        g = parseInt(hex.substr(2,2),16);
+        b = parseInt(hex.substr(4,2),16);
+        if (hex.length === 8) a = parseInt(hex.substr(6,2),16) / 255;
+      }
+    }
+    const hsv = this.rgbToHsv(r, g, b);
+    return { h: hsv.h, s: hsv.s, v: hsv.v, a };
+  },
+  // 生成输出颜色字符串
+  colorString() {
+    const rgb = this.hsvToRgb(this.h, this.s, this.v);
+    if (this.a < 1) {
+      return 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + (Math.round(this.a * 100) / 100) + ')';
+    }
+    return '#' + this.toHex2(rgb.r) + this.toHex2(rgb.g) + this.toHex2(rgb.b);
+  },
+  toHex2(n) { return n.toString(16).padStart(2, '0').toUpperCase(); },
+  // 渲染全部
+  renderAll() {
+    this.drawSV();
+    this.updateHueThumb();
+    this.updateAlpha();
+    this.updateSVCursor();
+    this.updatePreview();
+    this.updateInputs();
+    this.applyToCell();
+  },
+  // 绘制 SV 面板
+  drawSV() {
+    const w = this.svCanvas.width, h = this.svCanvas.height;
+    const ctx = this.svCtx;
+    // 底色 = 当前色相的纯色
+    const pureRgb = this.hsvToRgb(this.h, 1, 1);
+    ctx.fillStyle = 'rgb(' + pureRgb.r + ',' + pureRgb.g + ',' + pureRgb.b + ')';
+    ctx.fillRect(0, 0, w, h);
+    // 白色从左到右渐变
+    const whiteGrad = ctx.createLinearGradient(0, 0, w, 0);
+    whiteGrad.addColorStop(0, 'rgba(255,255,255,1)');
+    whiteGrad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = whiteGrad;
+    ctx.fillRect(0, 0, w, h);
+    // 黑色从下到上渐变
+    const blackGrad = ctx.createLinearGradient(0, 0, 0, h);
+    blackGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    blackGrad.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.fillStyle = blackGrad;
+    ctx.fillRect(0, 0, w, h);
+  },
+  updateSVCursor() {
+    const w = this.svCanvas.width, h = this.svCanvas.height;
+    const x = this.s * w;
+    const y = (1 - this.v) * h;
+    this.svCursor.style.left = x + 'px';
+    this.svCursor.style.top = y + 'px';
+    const rgb = this.hsvToRgb(this.h, this.s, this.v);
+    this.svCursor.style.background = 'rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ')';
+  },
+  updateHueThumb() {
+    const pct = this.h / 360;
+    const w = this.hueWrap.offsetWidth;
+    this.hueThumb.style.left = (pct * w) + 'px';
+    const rgb = this.hsvToRgb(this.h, 1, 1);
+    this.hueThumb.style.background = 'rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ')';
+  },
+  updateAlpha() {
+    const rgb = this.hsvToRgb(this.h, this.s, this.v);
+    this.alphaGradient.style.background = 'linear-gradient(to right, rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0), rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + '))';
+    const w = this.alphaWrap.offsetWidth;
+    this.alphaThumb.style.left = (this.a * w) + 'px';
+    this.alphaThumb.style.background = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + this.a + ')';
+  },
+  updatePreview() {
+    const rgb = this.hsvToRgb(this.h, this.s, this.v);
+    this.previewFill.style.background = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + this.a + ')';
+  },
+  updateInputs() {
+    const rgb = this.hsvToRgb(this.h, this.s, this.v);
+    if (this.a < 1) {
+      this.hexInput.value = '#' + this.toHex2(rgb.r) + this.toHex2(rgb.g) + this.toHex2(rgb.b);
+    } else {
+      this.hexInput.value = '#' + this.toHex2(rgb.r) + this.toHex2(rgb.g) + this.toHex2(rgb.b);
+    }
+    this.rInput.value = rgb.r;
+    this.gInput.value = rgb.g;
+    this.bInput.value = rgb.b;
+    this.aInput.value = Math.round(this.a * 100);
+  },
+  applyToCell() {
+    if (!this.targetCell) return;
+    const colorStr = this.colorString();
+    // 更新单元格文本（保持 code 标签）
+    const code = this.targetCell.querySelector('code');
+    if (code) {
+      code.textContent = colorStr;
+    } else {
+      this.targetCell.textContent = colorStr;
+    }
+    // 更新同行的 color-swatch 预览
+    const tr = this.targetCell.closest('tr');
+    if (tr) {
+      const swatch = tr.querySelector('.color-swatch');
+      if (swatch) swatch.style.background = colorStr;
+    }
+    // 触发编辑计数
+    onCellEdit();
+  },
+  // 拖拽处理
+  handleSV(e) {
+    const rect = this.svWrap.getBoundingClientRect();
+    let x = e.clientX - rect.left;
+    let y = e.clientY - rect.top;
+    x = Math.max(0, Math.min(x, rect.width));
+    y = Math.max(0, Math.min(y, rect.height));
+    this.s = x / rect.width;
+    this.v = 1 - y / rect.height;
+    this.updateSVCursor();
+    this.updateAlpha();
+    this.updatePreview();
+    this.updateInputs();
+    this.applyToCell();
+  },
+  handleHue(e) {
+    const rect = this.hueWrap.getBoundingClientRect();
+    let x = e.clientX - rect.left;
+    x = Math.max(0, Math.min(x, rect.width));
+    this.h = (x / rect.width) * 360;
+    this.drawSV();
+    this.updateSVCursor();
+    this.updateHueThumb();
+    this.updateAlpha();
+    this.updatePreview();
+    this.updateInputs();
+    this.applyToCell();
+  },
+  handleAlpha(e) {
+    const rect = this.alphaWrap.getBoundingClientRect();
+    let x = e.clientX - rect.left;
+    x = Math.max(0, Math.min(x, rect.width));
+    this.a = x / rect.width;
+    this.updateAlpha();
+    this.updatePreview();
+    this.updateInputs();
+    this.applyToCell();
+  },
+  onHexInput() {
+    const val = this.hexInput.value.trim();
+    const parsed = this.parseColor(val);
+    this.h = parsed.h; this.s = parsed.s; this.v = parsed.v;
+    // 保留当前 alpha 除非 hex 有 8 位
+    if (val.match(/#[0-9a-f]{8}/i)) this.a = parsed.a;
+    this.renderAll();
+  },
+  onRGBAInput() {
+    const r = Math.max(0, Math.min(255, parseInt(this.rInput.value) || 0));
+    const g = Math.max(0, Math.min(255, parseInt(this.gInput.value) || 0));
+    const b = Math.max(0, Math.min(255, parseInt(this.bInput.value) || 0));
+    const aPercent = Math.max(0, Math.min(100, parseInt(this.aInput.value) || 0));
+    this.a = aPercent / 100;
+    const hsv = this.rgbToHsv(r, g, b);
+    this.h = hsv.h; this.s = hsv.s; this.v = hsv.v;
+    this.renderAll();
+  }
+};
+
+// ===== 行内悬浮编辑按钮 =====
+function initRowEditButtons() {
+  const editIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+  document.querySelectorAll('table[data-section][data-group]').forEach(table => {
+    const rows = table.querySelectorAll('tr:not(:first-child)');
+    rows.forEach(tr => {
+      // 跳过已有按钮的行
+      if (tr.querySelector('.row-edit-btn')) return;
+      const btn = document.createElement('button');
+      btn.className = 'row-edit-btn';
+      btn.innerHTML = editIcon + ' 编辑';
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        toggleRowEdit(tr, table);
+      });
+      // 找到最后一个 td 来放置按钮
+      const lastTd = tr.querySelector('td:last-child');
+      if (lastTd) {
+        lastTd.style.position = 'relative';
+        lastTd.appendChild(btn);
+      }
+    });
+  });
+}
+
+function toggleRowEdit(tr, table) {
+  const section = table.dataset.section;
+  const isEditing = tr.classList.contains('row-editing');
+
+  if (isEditing) {
+    // 退出行编辑
+    tr.classList.remove('row-editing');
+    tr.querySelectorAll('td[data-field]').forEach(td => {
+      td.contentEditable = 'false';
+      td.removeEventListener('input', onCellEdit);
+    });
+    // 更新行内按钮样式
+    const btn = tr.querySelector('.row-edit-btn');
+    if (btn) {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+      btn.style.opacity = '';
+      btn.style.pointerEvents = '';
+    }
+  } else {
+    // 进入行编辑
+    if (!snapshotBefore) snapshotBefore = takeSnapshot();
+    tr.classList.add('row-editing');
+    tr.querySelectorAll('td[data-field]').forEach(td => {
+      td.id = td.id || ('cell_' + Math.random().toString(36).substr(2,9));
+      if (!originalData[td.id]) originalData[td.id] = td.textContent;
+      td.contentEditable = 'true';
+      td.addEventListener('input', onCellEdit);
+    });
+    // 同步顶部编辑按钮的状态
+    if (!editState[section]) {
+      editState[section] = true;
+      const sectionEl = table.closest('.section');
+      if (sectionEl) {
+        const topBtn = sectionEl.querySelector('.section-header .edit-btn');
+        if (topBtn) {
+          topBtn.classList.add('active');
+          topBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg> 编辑中';
+        }
+      }
+    }
+    // 更新行内按钮为「编辑中」
+    const btn = tr.querySelector('.row-edit-btn');
+    if (btn) {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg> 编辑中';
+      btn.style.opacity = '1';
+      btn.style.pointerEvents = 'auto';
+    }
+    showToast('已进入行编辑，点击单元格即可修改', '');
+  }
+}
+
+// ===== 点击空白区域退出编辑模式 =====
+function exitAllEditing() {
+  let hadEditing = false;
+
+  // 1. 退出所有行内编辑
+  document.querySelectorAll('tr.row-editing').forEach(tr => {
+    hadEditing = true;
+    tr.classList.remove('row-editing');
+    tr.querySelectorAll('td[data-field]').forEach(td => {
+      td.contentEditable = 'false';
+      td.removeEventListener('input', onCellEdit);
+    });
+    const btn = tr.querySelector('.row-edit-btn');
+    if (btn) {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+      btn.style.opacity = '';
+      btn.style.pointerEvents = '';
+    }
+  });
+
+  // 2. 退出所有模块级编辑
+  Object.keys(editState).forEach(section => {
+    if (editState[section]) {
+      hadEditing = true;
+      editState[section] = false;
+      const tables = document.querySelectorAll('table[data-section="' + section + '"]');
+      tables.forEach(table => {
+        table.querySelectorAll('td[data-field]').forEach(td => {
+          td.contentEditable = 'false';
+          td.removeEventListener('input', onCellEdit);
+        });
+      });
+    }
+  });
+
+  // 3. 重置所有顶部编辑按钮
+  document.querySelectorAll('.edit-btn.active').forEach(b => {
+    b.classList.remove('active');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> 编辑';
+  });
+
+  if (hadEditing) {
+    showToast('已退出编辑模式', '');
+  }
+}
+
+document.addEventListener('click', function(e) {
+  // 检查是否有正在编辑的状态
+  const hasRowEditing = document.querySelectorAll('tr.row-editing').length > 0;
+  const hasModuleEditing = Object.values(editState).some(v => v);
+  if (!hasRowEditing && !hasModuleEditing) return;
+
+  // 点击了以下元素不退出编辑：
+  // - 编辑按钮（顶部或行内）
+  if (e.target.closest('.edit-btn') || e.target.closest('.row-edit-btn')) return;
+  // - 正在编辑的单元格（contentEditable）
+  if (e.target.closest('td[contenteditable="true"]')) return;
+  // - 保存栏
+  if (e.target.closest('.save-bar')) return;
+  // - 颜色选择器面板
+  if (e.target.closest('.cp-panel') || e.target.closest('.cp-overlay')) return;
+  // - Toast 通知
+  if (e.target.closest('.toast')) return;
+  // - 表格内部的数据行（允许在行上点击而不退出）
+  if (e.target.closest('table[data-section] td')) return;
+
+  // 点击的是空白区域，退出编辑
+  exitAllEditing();
+});
+
+// ===== 导航栏滑块 & 滚动联动 =====
+const NavTracker = {
+  links: [],
+  sections: [],
+  slider: null,
+  pill: null,
+  navLinks: null,
+  activeIndex: -1,
+  scrollTicking: false,
+
+  init() {
+    this.navLinks = document.getElementById('navLinks');
+    this.slider = document.getElementById('navSlider');
+    this.pill = document.getElementById('navPill');
+    this.links = Array.from(document.querySelectorAll('.nav a[data-nav]'));
+
+    // 收集对应的 section 元素
+    this.sections = this.links.map(a => {
+      const id = a.getAttribute('href').replace('#', '');
+      return document.getElementById(id);
+    });
+
+    // 点击导航链接
+    this.links.forEach((link, i) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.setActive(i);
+        const target = this.sections[i];
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // 滚动监听
+    window.addEventListener('scroll', () => {
+      if (!this.scrollTicking) {
+        requestAnimationFrame(() => {
+          this.onScroll();
+          this.scrollTicking = false;
+        });
+        this.scrollTicking = true;
+      }
+    }, { passive: true });
+
+    // 初始化：设置第一个为选中
+    setTimeout(() => {
+      this.onScroll();
+      if (this.activeIndex < 0) this.setActive(0);
+    }, 100);
+  },
+
+  setActive(index) {
+    if (index === this.activeIndex) return;
+    this.activeIndex = index;
+
+    // 更新 active 类
+    this.links.forEach((link, i) => {
+      link.classList.toggle('active', i === index);
+    });
+
+    // 移动滑块和背景药丸
+    const activeLink = this.links[index];
+    if (!activeLink) return;
+
+    const linkRect = activeLink.getBoundingClientRect();
+    const containerRect = this.navLinks.getBoundingClientRect();
+    const offsetLeft = linkRect.left - containerRect.left;
+
+    // 底部线条滑块
+    this.slider.style.left = offsetLeft + 'px';
+    this.slider.style.width = linkRect.width + 'px';
+
+    // 背景药丸
+    this.pill.style.left = offsetLeft + 'px';
+    this.pill.style.width = linkRect.width + 'px';
+  },
+
+  onScroll() {
+    const navHeight = 80; // nav 高度 + 偏移
+    const scrollY = window.scrollY + navHeight;
+    let currentIndex = 0;
+
+    for (let i = this.sections.length - 1; i >= 0; i--) {
+      const section = this.sections[i];
+      if (section && section.offsetTop <= scrollY) {
+        currentIndex = i;
+        break;
+      }
+    }
+
+    this.setActive(currentIndex);
+  }
+};
+
+// ===== 前端 ZIP 导出功能 =====
+function collectAllData() {
+  return {
+    typography: {
+      fontFamily: collectTableData('typography', 'fontFamily'),
+      t1: collectTableData('typography', 't1'),
+      t2: collectTableData('typography', 't2'),
+      t3: collectTableData('typography', 't3'),
+      misans: collectTableData('typography', 'misans')
+    },
+    colors: {
+      textColors: collectTableData('colors', 'textColors'),
+      brandColors: collectTableData('colors', 'brandColors'),
+      bgColors: collectTableData('colors', 'bgColors'),
+      dividerColors: collectTableData('colors', 'dividerColors'),
+      funcColors: collectTableData('colors', 'funcColors'),
+      gradients: collectTableData('colors', 'gradients')
+    },
+    spacing: {
+      pageSpacing: collectTableData('spacing', 'pageSpacing'),
+      componentSize: collectTableData('spacing', 'componentSize'),
+      elementSpacing: collectTableData('spacing', 'elementSpacing'),
+      borderRadius: collectTableData('spacing', 'borderRadius')
+    }
+  };
+}
+
+// 生成 references/typography.md
+function genTypographyMd(data) {
+  const typo = data.typography;
+  let md = '# 大神 App 字体规范（Typography Reference）\n\n';
+  md += '> 本文件由 ds-spec.html 自动生成，请勿手动编辑。\n\n';
+  // 字体族
+  md += '## 字体族\n\n| 字体名称 | 使用场景 |\n|---|---|\n';
+  (typo.fontFamily || []).forEach(r => { md += '| ' + r.name + ' | ' + r.usage + ' |\n'; });
+  // T1
+  md += '\n## T1 级（大字）\n\n| Token | 字体 | 字号 | 字重 | 行高 |\n|---|---|---|---|---|\n';
+  (typo.t1 || []).forEach(r => { md += '| `' + r.token + '` | ' + r.family + ' | ' + r.size + ' | ' + r.style + ' | ' + r.lineHeight + ' |\n'; });
+  // T2
+  md += '\n## T2 级（中字）\n\n| Token | 字体 | 字号 | 字重 | 行高 |\n|---|---|---|---|---|\n';
+  (typo.t2 || []).forEach(r => { md += '| `' + r.token + '` | ' + r.family + ' | ' + r.size + ' | ' + r.style + ' | ' + r.lineHeight + ' |\n'; });
+  // T3
+  md += '\n## T3 级（小字）\n\n| Token | 字体 | 字号 | 字重 | 行高 |\n|---|---|---|---|---|\n';
+  (typo.t3 || []).forEach(r => { md += '| `' + r.token + '` | ' + r.family + ' | ' + r.size + ' | ' + r.style + ' | ' + r.lineHeight + ' |\n'; });
+  // MiSans
+  md += '\n## MiSans 特殊场景\n\n| 用途 | 字体 | 字号 | 字重 | 行高 |\n|---|---|---|---|---|\n';
+  (typo.misans || []).forEach(r => { md += '| ' + r.usage + ' | ' + r.family + ' | ' + r.size + ' | ' + r.style + ' | ' + r.lineHeight + ' |\n'; });
+  return md;
+}
+
+// 生成 references/colors.md
+function genColorsMd(data) {
+  const c = data.colors;
+  let md = '# 大神 App 颜色规范（Colors Reference）\n\n';
+  md += '> 本文件由 ds-spec.html 自动生成，请勿手动编辑。\n\n';
+  // 文字色
+  md += '## 文字色系\n\n| Token | 色值 | 用途 |\n|---|---|---|\n';
+  (c.textColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  // 品牌色
+  md += '\n## 品牌色系\n\n| Token | 色值 | 用途 |\n|---|---|---|\n';
+  (c.brandColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  // 背景色
+  md += '\n## 背景色系\n\n| Token | 色值 | 用途 |\n|---|---|---|\n';
+  (c.bgColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  // 分割线
+  md += '\n## 分割线 & 蒙层\n\n| Token | 色值 | 用途 |\n|---|---|---|\n';
+  (c.dividerColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  // 功能色
+  md += '\n## 功能色\n\n| 色值 | 用途 |\n|---|---|\n';
+  (c.funcColors || []).forEach(r => { md += '| `' + r.value + '` | ' + r.usage + ' |\n'; });
+  // 渐变色
+  md += '\n## 渐变色\n\n| 场景 | 渐变值 |\n|---|---|\n';
+  (c.gradients || []).forEach(r => { md += '| ' + r.scene + ' | `' + r.value + '` |\n'; });
+  return md;
+}
+
+// 生成 references/spacing.md
+function genSpacingMd(data) {
+  const sp = data.spacing;
+  let md = '# 大神 App 间距规范（Spacing Reference）\n\n';
+  md += '> 本文件由 ds-spec.html 自动生成，请勿手动编辑。\n\n';
+  // 页面级间距
+  md += '## 页面级间距\n\n| 位置 | 值 | 说明 |\n|---|---|---|\n';
+  (sp.pageSpacing || []).forEach(r => { md += '| ' + r.position + ' | `' + r.value + '` | ' + r.desc + ' |\n'; });
+  // 组件尺寸
+  md += '\n## 组件尺寸\n\n| 组件 | 尺寸 | 备注 |\n|---|---|---|\n';
+  (sp.componentSize || []).forEach(r => { md += '| ' + r.component + ' | ' + r.size + ' | ' + r.note + ' |\n'; });
+  // 圆角
+  md += '\n## 圆角规范\n\n| 场景 | 圆角值 |\n|---|---|\n';
+  (sp.borderRadius || []).forEach(r => { md += '| ' + r.scene + ' | `' + r.value + '` |\n'; });
+  // 元素间距
+  md += '\n## 元素间距\n\n| 场景 | 间距 |\n|---|---|\n';
+  (sp.elementSpacing || []).forEach(r => { md += '| ' + r.scene + ' | `' + r.value + '` |\n'; });
+  return md;
+}
+
+// 生成 SKILL.md（主文件 — 符合 skills.sh 规范）
+function genSkillMd(data) {
+  const typo = data.typography;
+  const c = data.colors;
+  const sp = data.spacing;
+
+  let md = '---\n';
+  md += 'name: dashen-ui-spec\n';
+  md += 'description: This skill should be used when the user asks to "generate UI code following Dashen App design spec", "create a page matching Dashen style", "apply Dashen typography tokens", "use Dashen color palette", "implement Dashen spacing rules", or mentions 大神 App design tokens (T1/T2/T3 font scale, PingFang SC, MiSans, 无限红 brand color, background levels). Provides the complete UI design specification for the Dashen (大神) App, including typography, colors, spacing, and component sizing.\n';
+  md += 'version: 1.5.0\n';
+  md += '---\n\n';
+
+  md += '# 大神 App UI 设计规范\n\n';
+  md += 'This skill provides the official UI design specification for the Dashen (大神) App. Apply these rules when generating any UI component, page layout, or frontend code that must match the Dashen visual style.\n\n';
+
+  // Typography quick reference
+  md += '## Core Design Tokens (Quick Reference)\n\n';
+  md += '### Typography\n\n';
+  md += 'Use **PingFang SC** as the primary typeface for Chinese content. Use **MiSans / MiSans VF** for numeric emphasis and gaming-style headings.\n\n';
+  md += '| Token | Size | Weight | Line Height | Use Case |\n';
+  md += '|-------|------|--------|-------------|----------|\n';
+  // 取代表性 token
+  const topTokens = [
+    ...((typo.t1 || []).slice(0, 2)),
+    ...((typo.t2 || []).filter(r => r.token && r.token.includes('14')).slice(0, 2)),
+    ...((typo.t3 || []).slice(0, 2))
+  ];
+  topTokens.forEach(r => {
+    const weight = (r.style || '').replace(/\(\d+\)/, '').trim();
+    const weightNum = (r.style || '').match(/\((\d+)\)/) ? r.style.match(/\((\d+)\)/)[1] : '';
+    md += '| ' + r.token + ' | ' + r.size + ' | ' + weight + '(' + weightNum + ') | ' + r.lineHeight + ' | — |\n';
+  });
+  md += '\nFor the complete token list including MiSans variants, consult `references/typography.md`.\n\n';
+
+  // Colors quick reference
+  md += '### Colors\n\n';
+  md += '| Token | Value | Use Case |\n';
+  md += '|-------|-------|----------|\n';
+  (c.textColors || []).slice(0, 2).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  (c.brandColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  (c.bgColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  (c.dividerColors || []).slice(0, 1).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  md += '\nFor the full color palette including gradients, overlay, and legacy tokens, consult `references/colors.md`.\n\n';
+
+  // Spacing quick reference
+  md += '### Spacing & Layout\n\n';
+  md += '| Property | Value |\n';
+  md += '|----------|-------|\n';
+  (sp.pageSpacing || []).slice(0, 4).forEach(r => { md += '| ' + r.position + ' | `' + r.value + '` |\n'; });
+  (sp.elementSpacing || []).slice(0, 1).forEach(r => { md += '| ' + r.scene + ' | `' + r.value + '` |\n'; });
+  md += '\nFor detailed component sizing and layout examples, consult `references/spacing.md`.\n\n';
+
+  // Code generation rules
+  md += '## Code Generation Rules\n\n';
+  md += 'When generating frontend code, follow these rules:\n\n';
+  md += '1. **CSS Variables** — Define all design tokens as CSS custom properties under `:root`. Refer to the full variable set in `references/colors.md`.\n';
+  md += '2. **Font stack** — Set `font-family: "PingFang SC", -apple-system, sans-serif` as default; use `"MiSans", "PingFang SC", sans-serif` for numeric / gaming headings.\n';
+  md += '3. **Color strictness** — Only use token-defined color values. Never introduce ad-hoc colors.\n';
+  md += '4. **Spacing base unit** — Treat `9px` as the base unit; module spacing should be multiples of this value.\n';
+  md += '5. **Border radius** — Cards use `12px`; small tags use `6–8px`.\n';
+  md += '6. **Font weight mapping** — Headings → Medium(500); body → Regular(400); special emphasis → Semibold(600) / Bold(700) with MiSans.\n\n';
+
+  // Additional resources
+  md += '## Additional Resources\n\n';
+  md += '### Reference Files\n\n';
+  md += 'For detailed specifications and examples, consult:\n\n';
+  md += '- **`references/typography.md`** — Complete T1/T2/T3 token list, MiSans special tokens, CSS class examples\n';
+  md += '- **`references/colors.md`** — Full color palette (text, brand, background, divider, overlay, gradients), CSS variable definitions\n';
+  md += '- **`references/spacing.md`** — Component sizing (navbar, tab bar, card dimensions), element spacing, border-radius rules, layout code examples\n';
+
+  return md;
+}
+
+// 下载 ZIP 文件
+async function downloadSkillZip() {
+  const headerBtn = document.getElementById('downloadZipBtn');
+  const navBtn = document.getElementById('navDownloadBtn');
+  const headerOrigHtml = headerBtn.innerHTML;
+  const navOrigHtml = navBtn.innerHTML;
+
+  // 两个按钮同步进入 loading 状态
+  headerBtn.classList.add('downloading');
+  navBtn.classList.add('downloading');
+  headerBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ⏳ 生成中...';
+  navBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> <span>生成中...</span>';
+
+  try {
+    const data = collectAllData();
+    const zip = new JSZip();
+    const folder = zip.folder('dashen-ui-spec');
+
+    // 主文件
+    folder.file('SKILL.md', genSkillMd(data));
+
+    // references 子目录
+    const refs = folder.folder('references');
+    refs.file('typography.md', genTypographyMd(data));
+    refs.file('colors.md', genColorsMd(data));
+    refs.file('spacing.md', genSpacingMd(data));
+
+    // 生成 blob 并下载
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'dashen-ui-spec-skill.zip';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    // 成功反馈 — 两个按钮同步
+    headerBtn.classList.remove('downloading');
+    navBtn.classList.remove('downloading');
+    headerBtn.classList.add('download-success');
+    navBtn.classList.add('download-success');
+    headerBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> ✅ 下载成功！';
+    navBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> <span>已下载</span>';
+    showToast('📦 Skill 文件包已下载！解压后将文件夹导入 Skill 即可使用', 'success');
+
+    setTimeout(() => {
+      headerBtn.classList.remove('download-success');
+      navBtn.classList.remove('download-success');
+      headerBtn.innerHTML = headerOrigHtml;
+      navBtn.innerHTML = navOrigHtml;
+    }, 3000);
+  } catch (e) {
+    headerBtn.classList.remove('downloading');
+    navBtn.classList.remove('downloading');
+    headerBtn.innerHTML = headerOrigHtml;
+    navBtn.innerHTML = navOrigHtml;
+    showToast('❌ 下载失败: ' + e.message, 'error');
+    console.error('ZIP download error:', e);
+  }
+}
+
+// ===== 导航栏下载按钮滚动显隐 =====
+const DownloadBtnTracker = {
+  headerBtn: null,
+  navBtn: null,
+  ticking: false,
+
+  init() {
+    this.headerBtn = document.getElementById('downloadZipBtn');
+    this.navBtn = document.getElementById('navDownloadBtn');
+    if (!this.headerBtn || !this.navBtn) return;
+
+    window.addEventListener('scroll', () => {
+      if (!this.ticking) {
+        requestAnimationFrame(() => {
+          this.onScroll();
+          this.ticking = false;
+        });
+        this.ticking = true;
+      }
+    }, { passive: true });
+
+    // 初始检查
+    this.onScroll();
+  },
+
+  onScroll() {
+    // 当 header 按钮滚出视口时，显示导航栏迷你按钮
+    const rect = this.headerBtn.getBoundingClientRect();
+    const isHeaderBtnHidden = rect.bottom < 0;
+    this.navBtn.classList.toggle('visible', isHeaderBtnHidden);
+  }
+};
+
+// ===== 权限管理 =====
+let isOwner = false; // 默认为 Viewer
+
+function showPermModal() {
+  document.getElementById('permModal').classList.add('visible');
+}
+
+function closePermModal() {
+  document.getElementById('permModal').classList.remove('visible');
+}
+
+// 点击弹窗外部关闭
+document.getElementById('permModal').addEventListener('click', function(e) {
+  if (e.target === this) closePermModal();
+});
+
+async function detectPermission() {
+  try {
+    const resp = await fetch('http://localhost:3200/api/ping', {
+      method: 'GET',
+      signal: AbortSignal.timeout(1500) // 1.5s 超时
+    });
+    if (resp.ok) {
+      isOwner = true;
+    }
+  } catch (e) {
+    isOwner = false;
+  }
+
+  if (!isOwner) {
+    // Viewer 模式：给 body 加类
+    document.body.classList.add('viewer-mode');
+  }
+}
+
+// 拦截编辑操作：重写 toggleEdit 和 toggleRowEdit
+const _originalToggleEdit = toggleEdit;
+toggleEdit = function(section, btn) {
+  if (!isOwner) {
+    showPermModal();
+    return;
+  }
+  _originalToggleEdit(section, btn);
+};
+
+const _originalToggleRowEdit = toggleRowEdit;
+toggleRowEdit = function(tr, table) {
+  if (!isOwner) {
+    showPermModal();
+    return;
+  }
+  _originalToggleRowEdit(tr, table);
+};
+
+window.addEventListener('DOMContentLoaded', async () => {
+  await detectPermission();
+  CP.init();
+  initRowEditButtons();
+  NavTracker.init();
+  DownloadBtnTracker.init();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+{
+  "logs": [
+    {
+      "time": "2026/03/04 18:12:12",
+      "changes": [
+        {
+          "section": "字体规范",
+          "group": "T1级",
+          "identifier": "T1/18/18_M",
+          "field": "size",
+          "oldVal": "18px",
+          "newVal": "20px"
+        }
+      ]
+    },
+    {
+      "time": "2026/03/04 18:12:27",
+      "changes": [
+        {
+          "section": "字体规范",
+          "group": "T1级",
+          "identifier": "T1/18/18_M",
+          "field": "size",
+          "oldVal": "20px",
+          "newVal": "18px"
+        }
+      ]
+    },
+    {
+      "time": "2026/03/04 19:30:24",
+      "changes": [
+        {
+          "section": "字体规范",
+          "group": "T1级",
+          "identifier": "T1/18/18_M",
+          "field": "size",
+          "oldVal": "18px",
+          "newVal": "20px"
+        }
+      ]
+    },
+    {
+      "time": "2026/03/04 19:30:34",
+      "changes": [
+        {
+          "section": "字体规范",
+          "group": "T1级",
+          "identifier": "T1/18/18_M",
+          "field": "size",
+          "oldVal": "20px",
+          "newVal": "18px"
+        }
+      ]
+    },
+    {
+      "time": "2026/03/04 19:30:41",
+      "changes": [
+        {
+          "section": "字体规范",
+          "group": "T1级",
+          "identifier": "T1/18/18_M",
+          "field": "size",
+          "oldVal": "18px",
+          "newVal": "20px"
+        }
+      ]
+    },
+    {
+      "time": "2026/03/04 21:03:07",
+      "changes": [
+        {
+          "section": "字体规范",
+          "group": "T1级",
+          "identifier": "T1/18/18_M",
+          "field": "size",
+          "oldVal": "18px",
+          "newVal": "20px"
+        },
+        {
+          "section": "字体规范",
+          "group": "T1级",
+          "identifier": "T1/18/18_M",
+          "field": "lineHeight",
+          "oldVal": "24–26px 编辑",
+          "newVal": "24–26px 编辑中"
+        }
+      ]
+    },
+    {
+      "time": "2026/03/04 21:03:20",
+      "changes": [
+        {
+          "section": "字体规范",
+          "group": "T1级",
+          "identifier": "T1/18/18_M",
+          "field": "size",
+          "oldVal": "20px",
+          "newVal": "18px"
+        },
+        {
+          "section": "字体规范",
+          "group": "T1级",
+          "identifier": "T1/18/18_M",
+          "field": "lineHeight",
+          "oldVal": "24–26px 编辑",
+          "newVal": "24–26px 编辑中"
+        }
+      ]
+    }
+  ]
+}

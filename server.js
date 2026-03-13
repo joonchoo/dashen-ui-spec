@@ -49,7 +49,7 @@ function jsonErr(res, status, message) {
   res.end(JSON.stringify({ success: false, error: message }));
 }
 
-// ===== 生成 SKILL.md（AI 助手读取的核心规范文件） =====
+// ===== 生成 SKILL.md（AI 助手读取的核心规范文件 — 符合 skills.sh 规范） =====
 function genSkillMd(payload) {
   const typo = payload.typography || {};
   const colors = payload.colors || {};
@@ -57,137 +57,89 @@ function genSkillMd(payload) {
 
   let md = `---
 name: dashen-ui-spec
-description: 大神 App UI 设计规范 skill。包含字体规范（T1/T2/T3 字号体系、PingFang SC/MiSans 字体族）、颜色规范（文字色、品牌色、背景色、分割线色）、以及模块间距规范。当用户需要生成符合大神 App 设计规范的 UI 组件、页面或任何前端代码时使用，确保视觉风格与大神 App 保持一致。
+description: This skill should be used when the user asks to "generate UI code following Dashen App design spec", "create a page matching Dashen style", "apply Dashen typography tokens", "use Dashen color palette", "implement Dashen spacing rules", or mentions 大神 App design tokens (T1/T2/T3 font scale, PingFang SC, MiSans, 无限红 brand color, background levels). Provides the complete UI design specification for the Dashen (大神) App, including typography, colors, spacing, and component sizing.
+version: 1.5.0
 ---
 
 # 大神 App UI 设计规范
 
-## 字体规范
+This skill provides the official UI design specification for the Dashen (大神) App. Apply these rules when generating any UI component, page layout, or frontend code that must match the Dashen visual style.
 
-### 字体族
+## Core Design Tokens (Quick Reference)
+
+### Typography
+
+Use **PingFang SC** as the primary typeface for Chinese content. Use **MiSans / MiSans VF** for numeric emphasis and gaming-style headings.
+
+| Token | Size | Weight | Line Height | Use Case |
+|-------|------|--------|-------------|----------|
 `;
-  for (const r of (typo.fontFamily || [])) {
-    md += '- **' + r.name + '**：' + r.usage + '\n';
+
+  // 取每个级别的代表性 token（最多各取2个，保持精简）
+  const topTokens = [
+    ...((typo.t1 || []).slice(0, 2)),
+    ...((typo.t2 || []).filter(r => r.token && r.token.includes('14')).slice(0, 2)),
+    ...((typo.t3 || []).slice(0, 2))
+  ];
+  for (const r of topTokens) {
+    const weight = (r.style || '').replace(/\(\d+\)/, '').trim();
+    const weightNum = (r.style || '').match(/\((\d+)\)/) ? r.style.match(/\((\d+)\)/)[1] : '';
+    md += '| ' + r.token + ' | ' + r.size + ' | ' + weight + '(' + weightNum + ') | ' + r.lineHeight + ' | — |\n';
   }
 
-  md += '\n### 字号体系（Token 命名）\n\n| Token | 字体 | 字号 | 字重 | 行高 |\n|-------|------|------|------|------|\n';
-  const allTokens = [...(typo.t1||[]), ...(typo.t2||[]), ...(typo.t3||[])];
-  for (const r of allTokens) {
-    md += '| ' + r.token + ' | ' + r.family + ' | ' + r.size + ' | ' + r.style.replace(/\(\d+\)/, '') + ' | ' + r.lineHeight + ' |\n';
+  md += '\nFor the complete token list including MiSans variants, consult `references/typography.md`.\n\n';
+
+  // 颜色 — 仅核心 token
+  md += '### Colors\n\n| Token | Value | Use Case |\n|-------|-------|----------|\n';
+  const topTextColors = (colors.textColors || []).slice(0, 2);
+  for (const r of topTextColors) {
+    md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
   }
-
-  md += `
-### 字重说明
-- Regular = 400（正文/辅助文字）
-- Medium = 500（标题/强调）
-- Semibold / Bold = 600–700（特殊标题，MiSans 场合）
-
----
-
-## 颜色规范
-
-### 文字色
-
-| Token | 色值 | 用途 |
-|-------|------|------|
-`;
-  for (const r of (colors.textColors || [])) {
-    md += '| 文字/' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
-  }
-
-  md += '\n### 品牌色\n\n| Token | 色值 | 用途 |\n|-------|------|------|\n';
   for (const r of (colors.brandColors || [])) {
     md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
   }
-
-  md += '\n### 背景色\n\n| Token | 色值 | 用途 |\n|-------|------|------|\n';
   for (const r of (colors.bgColors || [])) {
-    md += '| 背景色/' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
+    md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
   }
-
-  md += '\n### 分割线色\n\n| Token | 色值 | 用途 |\n|-------|------|------|\n';
-  for (const r of (colors.dividerColors || [])) {
-    md += '| 分割线/' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
-  }
-
-  md += '\n### 蒙层色\n\n| Token | 色值 | 用途 |\n|-------|------|------|\n';
-  for (const r of (colors.overlayColors || [])) {
+  const topDividers = (colors.dividerColors || []).slice(0, 1);
+  for (const r of topDividers) {
     md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n';
   }
 
-  // 间距规范
-  md += '\n---\n\n## 模块间距规范\n\n### 通用原则\n';
-  for (const r of (spacing.pageSpacing || [])) {
-    md += '- ' + r.position + '：`' + r.value + '`（' + r.desc + '）\n';
-  }
+  md += '\nFor the full color palette including gradients, overlay, and legacy tokens, consult `references/colors.md`.\n\n';
 
-  md += '\n### 常用间距值\n\n| 场景 | 间距值 |\n|------|--------|\n';
-  for (const r of (spacing.elementSpacing || [])) {
+  // 间距 — 仅核心值
+  md += '### Spacing & Layout\n\n| Property | Value |\n|----------|-------|\n';
+  for (const r of (spacing.pageSpacing || []).slice(0, 4)) {
+    md += '| ' + r.position + ' | `' + r.value + '` |\n';
+  }
+  for (const r of (spacing.elementSpacing || []).slice(0, 1)) {
     md += '| ' + r.scene + ' | `' + r.value + '` |\n';
   }
 
-  md += '\n### 组件尺寸参考\n';
-  for (const r of (spacing.componentSize || [])) {
-    md += '- ' + r.component + '：' + r.size + '（' + r.note + '）\n';
-  }
+  md += '\nFor detailed component sizing and layout examples, consult `references/spacing.md`.\n\n';
 
-  md += '\n### 圆角规范\n';
-  for (const r of (spacing.borderRadius || [])) {
-    md += '- ' + r.scene + '：`' + r.value + '`\n';
-  }
+  // 代码生成规范
+  md += `## Code Generation Rules
 
-  // CSS 变量 — 根据实际颜色数据动态生成
-  md += `
----
+When generating frontend code, follow these rules:
 
-## 代码生成规范
+1. **CSS Variables** — Define all design tokens as CSS custom properties under \`:root\`. Refer to the full variable set in \`references/colors.md\`.
+2. **Font stack** — Set \`font-family: "PingFang SC", -apple-system, sans-serif\` as default; use \`"MiSans", "PingFang SC", sans-serif\` for numeric / gaming headings.
+3. **Color strictness** — Only use token-defined color values. Never introduce ad-hoc colors.
+4. **Spacing base unit** — Treat \`9px\` as the base unit; module spacing should be multiples of this value.
+5. **Border radius** — Cards use \`12px\`; small tags use \`6–8px\`.
+6. **Font weight mapping** — Headings → Medium(500); body → Regular(400); special emphasis → Semibold(600) / Bold(700) with MiSans.
 
-### CSS 变量定义（推荐）
-\`\`\`css
-:root {
-  /* 文字色 */
-`;
-  const textColorMap = {};
-  for (const r of (colors.textColors || [])) {
-    const key = r.token.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase().replace(/-+/g, '-').replace(/^-|-$/g, '');
-    textColorMap[key] = r.value;
-    md += '  --color-text-' + key + ': ' + r.value + ';\n';
-  }
+## Additional Resources
 
-  md += '\n  /* 品牌色 */\n';
-  for (const r of (colors.brandColors || [])) {
-    md += '  --color-brand-red: ' + r.value + ';\n';
-  }
+### Reference Files
 
-  md += '\n  /* 背景色 */\n';
-  for (const r of (colors.bgColors || [])) {
-    const key = r.token.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase().replace(/-+/g, '-').replace(/^-|-$/g, '');
-    md += '  --color-bg-' + key + ': ' + r.value + ';\n';
-  }
+For detailed specifications and examples, consult:
 
-  md += '\n  /* 分割线 */\n';
-  for (const r of (colors.dividerColors || [])) {
-    md += '  --color-divider: ' + r.value + ';\n';
-  }
-
-  md += `
-  /* 字体 */
-  --font-primary: "PingFang SC", -apple-system, sans-serif;
-  --font-number: "MiSans", "PingFang SC", sans-serif;
-}
-\`\`\`
-
-### 使用规范
-1. **字体**：中文内容优先 \`PingFang SC\`，数字/特殊标题用 \`MiSans\`
-2. **颜色**：严格按 Token 使用，不得随意使用未定义色值
-3. **间距**：以 \`9px\` 为基础单位，模块间距为其倍数
-4. **圆角**：卡片统一 \`12px\`，小标签 \`6–8px\`
-5. **字重**：标题 Medium(500)，正文 Regular(400)，强调用 Semibold/Bold
-
-### 参考文件
-- 详细字体规范：见 \`references/typography.md\`
-- 详细颜色规范：见 \`references/colors.md\`
-- 间距规范示例：见 \`references/spacing.md\`
+- **\`references/typography.md\`** — Complete T1/T2/T3 token list, MiSans special tokens, CSS class examples
+- **\`references/colors.md\`** — Full color palette (text, brand, background, divider, overlay, gradients), CSS variable definitions
+- **\`references/spacing.md\`** — Component sizing (navbar, tab bar, card dimensions), element spacing, border-radius rules, layout code examples
 `;
 
   return md;

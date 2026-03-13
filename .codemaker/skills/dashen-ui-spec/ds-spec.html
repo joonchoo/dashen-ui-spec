@@ -360,7 +360,7 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
   <h1>🎮 大神 App UI 设计规范</h1>
   <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:16px;position:relative;">Design System for DaShen App · 可视化编辑 & 实时同步 Skill</p>
   <div class="meta">
-    <span>📅 2025.03.04</span><span>·</span><span>📁 dashen-ui-spec/</span><span>·</span><span>📐 字体 · 颜色 · 间距</span><span>·</span><span>👨‍💻 设计开发：朱俊杰（Joon）</span>
+    <span>📅 2026.3.9</span><span>·</span><span>📁 dashen-ui-spec/</span><span>·</span><span>📐 字体 · 颜色 · 间距</span><span>·</span><span>👨‍💻 设计开发：大神设计团队</span>
   </div>
   <div class="download-bar">
     <button class="download-btn" id="downloadZipBtn" onclick="downloadSkillZip()">
@@ -630,7 +630,7 @@ td[contenteditable="true"]:focus { outline-color:#FA4A4A; background:#FFF5F5!imp
 <div style="text-align:center;padding:48px 0 32px;margin-top:8px;">
   <div style="width:40px;height:2px;background:linear-gradient(90deg,#FA4A4A,#ff6b6b);margin:0 auto 20px;border-radius:1px;"></div>
   <div style="color:#17171B;font-size:14px;font-weight:500;margin-bottom:4px;">大神 App UI 设计规范</div>
-  <div style="color:rgba(60,60,67,0.4);font-size:12px;">v1.5 · 2025.03.04 · Powered by CodeMaker Skill</div>
+  <div style="color:rgba(60,60,67,0.4);font-size:12px;">v1.5 · 2026.3.9 · Powered by CodeMaker Skill</div>
 </div>
 
 </div>
@@ -868,7 +868,7 @@ function renderLogEntry(entry) {
     + '</div>';
 }
 
-const MAX_VISIBLE_LOGS = 4;
+const MAX_VISIBLE_LOGS = 2;
 let logExpanded = false;
 
 function applyLogFolding() {
@@ -1634,60 +1634,75 @@ function genSpacingMd(data) {
   return md;
 }
 
-// 生成 SKILL.md（主文件）
+// 生成 SKILL.md（主文件 — 符合 skills.sh 规范）
 function genSkillMd(data) {
-  let md = '# 大神 App UI 设计规范\n\n';
-  md += '> ⚠️ 本文件由 ds-spec.html 自动生成，请勿手动编辑。\n';
-  md += '> 📅 生成时间：' + new Date().toLocaleString('zh-CN') + '\n\n';
-
-  // 字体规范概要
-  md += '## 📝 字体规范\n\n';
-  md += '详细参数请查看 [references/typography.md](references/typography.md)\n\n';
-  md += '### 核心字体族\n\n';
   const typo = data.typography;
-  (typo.fontFamily || []).forEach(r => { md += '- **' + r.name + '**：' + r.usage + '\n'; });
-  md += '\n### 字号体系\n\n';
-  md += '| 级别 | Token 数 | 字号范围 |\n|---|---|---|\n';
-  md += '| T1（大字）| ' + (typo.t1 || []).length + ' | 16–18px |\n';
-  md += '| T2（中字）| ' + (typo.t2 || []).length + ' | 13–15px |\n';
-  md += '| T3（小字）| ' + (typo.t3 || []).length + ' | 10–12px |\n';
-  md += '| MiSans | ' + (typo.misans || []).length + ' | 10–34px |\n';
-
-  // 颜色规范概要
-  md += '\n## 🎨 颜色规范\n\n';
-  md += '详细参数请查看 [references/colors.md](references/colors.md)\n\n';
   const c = data.colors;
-  md += '### 品牌色\n\n';
-  (c.brandColors || []).forEach(r => { md += '- **' + r.token + '**：`' + r.value + '` — ' + r.usage + '\n'; });
-  md += '\n### 文字色\n\n';
-  (c.textColors || []).forEach(r => { md += '- **' + r.token + '**：`' + r.value + '`\n'; });
-  md += '\n### 背景色\n\n';
-  (c.bgColors || []).forEach(r => { md += '- **' + r.token + '**：`' + r.value + '`\n'; });
-
-  // 间距规范概要
-  md += '\n## 📐 间距规范\n\n';
-  md += '详细参数请查看 [references/spacing.md](references/spacing.md)\n\n';
   const sp = data.spacing;
-  md += '### 页面级间距\n\n';
-  (sp.pageSpacing || []).forEach(r => { md += '- **' + r.position + '**：`' + r.value + '` — ' + r.desc + '\n'; });
-  md += '\n### 组件尺寸\n\n';
-  (sp.componentSize || []).forEach(r => { md += '- **' + r.component + '**：' + r.size + '（' + r.note + '）\n'; });
-  md += '\n### 圆角规范\n\n';
-  (sp.borderRadius || []).forEach(r => { md += '- **' + r.scene + '**：`' + r.value + '`\n'; });
-  md += '\n### 元素间距\n\n';
-  (sp.elementSpacing || []).forEach(r => { md += '- **' + r.scene + '**：`' + r.value + '`\n'; });
 
-  md += '\n---\n\n';
-  md += '## 📁 文件结构\n\n';
-  md += '```\n';
-  md += 'dashen-ui-spec/\n';
-  md += '├── SKILL.md           # 本文件 - 概览\n';
-  md += '├── references/\n';
-  md += '│   ├── typography.md  # 完整字体参数\n';
-  md += '│   ├── colors.md      # 完整颜色参数\n';
-  md += '│   └── spacing.md     # 完整间距参数\n';
-  md += '└── ds-spec.html       # 可视化编辑器\n';
-  md += '```\n';
+  let md = '---\n';
+  md += 'name: dashen-ui-spec\n';
+  md += 'description: This skill should be used when the user asks to "generate UI code following Dashen App design spec", "create a page matching Dashen style", "apply Dashen typography tokens", "use Dashen color palette", "implement Dashen spacing rules", or mentions 大神 App design tokens (T1/T2/T3 font scale, PingFang SC, MiSans, 无限红 brand color, background levels). Provides the complete UI design specification for the Dashen (大神) App, including typography, colors, spacing, and component sizing.\n';
+  md += 'version: 1.5.0\n';
+  md += '---\n\n';
+
+  md += '# 大神 App UI 设计规范\n\n';
+  md += 'This skill provides the official UI design specification for the Dashen (大神) App. Apply these rules when generating any UI component, page layout, or frontend code that must match the Dashen visual style.\n\n';
+
+  // Typography quick reference
+  md += '## Core Design Tokens (Quick Reference)\n\n';
+  md += '### Typography\n\n';
+  md += 'Use **PingFang SC** as the primary typeface for Chinese content. Use **MiSans / MiSans VF** for numeric emphasis and gaming-style headings.\n\n';
+  md += '| Token | Size | Weight | Line Height | Use Case |\n';
+  md += '|-------|------|--------|-------------|----------|\n';
+  // 取代表性 token
+  const topTokens = [
+    ...((typo.t1 || []).slice(0, 2)),
+    ...((typo.t2 || []).filter(r => r.token && r.token.includes('14')).slice(0, 2)),
+    ...((typo.t3 || []).slice(0, 2))
+  ];
+  topTokens.forEach(r => {
+    const weight = (r.style || '').replace(/\(\d+\)/, '').trim();
+    const weightNum = (r.style || '').match(/\((\d+)\)/) ? r.style.match(/\((\d+)\)/)[1] : '';
+    md += '| ' + r.token + ' | ' + r.size + ' | ' + weight + '(' + weightNum + ') | ' + r.lineHeight + ' | — |\n';
+  });
+  md += '\nFor the complete token list including MiSans variants, consult `references/typography.md`.\n\n';
+
+  // Colors quick reference
+  md += '### Colors\n\n';
+  md += '| Token | Value | Use Case |\n';
+  md += '|-------|-------|----------|\n';
+  (c.textColors || []).slice(0, 2).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  (c.brandColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  (c.bgColors || []).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  (c.dividerColors || []).slice(0, 1).forEach(r => { md += '| ' + r.token + ' | `' + r.value + '` | ' + r.usage + ' |\n'; });
+  md += '\nFor the full color palette including gradients, overlay, and legacy tokens, consult `references/colors.md`.\n\n';
+
+  // Spacing quick reference
+  md += '### Spacing & Layout\n\n';
+  md += '| Property | Value |\n';
+  md += '|----------|-------|\n';
+  (sp.pageSpacing || []).slice(0, 4).forEach(r => { md += '| ' + r.position + ' | `' + r.value + '` |\n'; });
+  (sp.elementSpacing || []).slice(0, 1).forEach(r => { md += '| ' + r.scene + ' | `' + r.value + '` |\n'; });
+  md += '\nFor detailed component sizing and layout examples, consult `references/spacing.md`.\n\n';
+
+  // Code generation rules
+  md += '## Code Generation Rules\n\n';
+  md += 'When generating frontend code, follow these rules:\n\n';
+  md += '1. **CSS Variables** — Define all design tokens as CSS custom properties under `:root`. Refer to the full variable set in `references/colors.md`.\n';
+  md += '2. **Font stack** — Set `font-family: "PingFang SC", -apple-system, sans-serif` as default; use `"MiSans", "PingFang SC", sans-serif` for numeric / gaming headings.\n';
+  md += '3. **Color strictness** — Only use token-defined color values. Never introduce ad-hoc colors.\n';
+  md += '4. **Spacing base unit** — Treat `9px` as the base unit; module spacing should be multiples of this value.\n';
+  md += '5. **Border radius** — Cards use `12px`; small tags use `6–8px`.\n';
+  md += '6. **Font weight mapping** — Headings → Medium(500); body → Regular(400); special emphasis → Semibold(600) / Bold(700) with MiSans.\n\n';
+
+  // Additional resources
+  md += '## Additional Resources\n\n';
+  md += '### Reference Files\n\n';
+  md += 'For detailed specifications and examples, consult:\n\n';
+  md += '- **`references/typography.md`** — Complete T1/T2/T3 token list, MiSans special tokens, CSS class examples\n';
+  md += '- **`references/colors.md`** — Full color palette (text, brand, background, divider, overlay, gradients), CSS variable definitions\n';
+  md += '- **`references/spacing.md`** — Component sizing (navbar, tab bar, card dimensions), element spacing, border-radius rules, layout code examples\n';
 
   return md;
 }
